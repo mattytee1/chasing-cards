@@ -6,6 +6,10 @@
 <title>Card show hunt</title>
 <meta name="claude:search" content="A phone app for a Pokémon card show: wanted cards with a budget, a price check that logs vendor prices, and the best deal found for each card.">
 <meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Card Hunt">
+<meta name="theme-color" content="#8fd0f0">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#22223a;--cream:#fffbea;--sky:#8fd0f0;--gold:#ffd23f;--mint:#bfeea8;--red:#b92f24}
@@ -60,6 +64,7 @@ nav button[aria-current=page]{background:var(--gold);color:var(--ink)}
         <label style="width:120px">MY BUDGET<input id="budget" inputmode="decimal" placeholder="$"></label></div>
       <div class="row small"><span id="amp"></span><span id="kanto"></span></div>
     </div>
+    <div class="box col" id="offline" hidden><button class="sm" id="offlineBtn">Save for offline</button><div class="small" id="offlineNote" aria-live="polite"></div></div>
     <input id="q" type="search" aria-label="Find a card" placeholder="Find a card by name or number">
     <div class="tabs" id="homeTabs"></div>
     <div class="grid" id="grid"></div>
@@ -362,6 +367,34 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v)
 $('q').oninput=renderHome;
 $('budget').oninput=e=>{save('budget',{value:parseFloat(e.target.value)||0});renderHome()};
 render();
+
+/* Offline copy. Only the web version can do this, not the one inside Claude. */
+const picUrl=c=>`https://assets.tcgdex.net/en/${c.p}/low.webp`,spareUrl=c=>SPARE[c.p]&&`https://tcgplayer-cdn.tcgplayer.com/product/${SPARE[c.p]}_in_1000x1000.jpg`;
+async function savedCount(){const p=await caches.open('cardhunt-pics-v1');let n=0;for(const c of cards){if(await p.match(picUrl(c))||(spareUrl(c)&&await p.match(spareUrl(c))))n++}return n}
+async function showSaved(){const n=await savedCount(),done=n===cards.length;
+  $('offlineNote').textContent=done?'✓ Ready for offline. All card pictures are saved.':n?`${n} of ${cards.length} pictures saved. Tap to get the rest.`:'Do this on Wi-Fi before the show.';
+  $('offlineBtn').textContent=done?'Check offline copy':'Save for offline'}
+async function keepCopy(cache,url){if(await cache.match(url))return true;try{const r=await fetch(url);if(!r.ok)return false;await cache.put(url,r);return true}catch(e){return false}}
+async function saveOffline(){
+  const btn=$('offlineBtn'),note=$('offlineNote');btn.disabled=true;
+  try{
+    await navigator.serviceWorker.ready;navigator.storage?.persist?.();
+    const app=await caches.open('cardhunt-app-v1'),pics=await caches.open('cardhunt-pics-v1');
+    // the lettering style
+    const css=document.querySelector('link[href*="fonts.googleapis"]').href;
+    if(await keepCopy(app,css))for(const m of (await (await app.match(css)).text()).matchAll(/url\((https:[^)]+)\)/g))await keepCopy(app,m[1]);
+    const todo=[...cards];let n=0;
+    // six pictures at a time
+    await Promise.all(Array.from({length:6},async()=>{let c;while((c=todo.shift())){
+      if(!await keepCopy(pics,picUrl(c))&&spareUrl(c))await keepCopy(pics,spareUrl(c));
+      note.textContent=`Saving pictures ${++n} of ${cards.length}…`}}));
+    await showSaved();
+  }catch(e){note.textContent="Couldn't save. Check your signal or storage space and try again."}
+  btn.disabled=false;
+}
+if('serviceWorker'in navigator&&/(\.github\.io|^localhost|^127\.0\.0\.1)$/.test(location.hostname)){
+  navigator.serviceWorker.register('sw.js').then(()=>{$('offline').hidden=false;$('offlineBtn').onclick=saveOffline;showSaved()}).catch(()=>{});
+}
 
 (async()=>{try{
   if(!window.claude?.use)return;
