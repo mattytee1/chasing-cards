@@ -51,7 +51,12 @@ label{display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:700}
 nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--ink)}
 nav button{min-height:52px;border:0;border-radius:12px;background:transparent;color:#fff;font-weight:700}
 nav button[aria-current=page]{background:var(--gold);color:var(--ink)}
-#q{position:sticky;top:8px;z-index:3;border-width:4px;flex:none}
+#top{position:sticky;top:0;z-index:3;background:var(--sky);padding:8px 0;margin:-8px 0}
+#q{border-width:4px;flex:none}
+#stats{padding:2px 12px}
+#line{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;border:0;background:none;padding:0;font-size:13px;font-weight:700}
+#line b{font-size:16px;font-weight:900}
+#budgetBox{padding-bottom:8px}
 .booth{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;background:var(--gold);padding:6px 8px 6px 12px}
 .booth b{font-size:13px}.booth input{height:44px}
 #offline.done{background:none;border:0;padding:0}#offline.done button{display:none}
@@ -64,16 +69,14 @@ nav button[aria-current=page]{background:var(--gold);color:var(--ink)}
   <div class="box small" id="notice">Card pictures are blocked inside Claude. They load in the web version.</div>
 
   <section id="home" class="col">
-    <h1>Card Hunt</h1>
-    <input id="q" type="search" aria-label="Find a card" placeholder="Find a card by name or number">
-    <div id="homeBooth"></div>
-    <div class="box col">
-      <div class="row" style="align-items:flex-end"><div><div class="small">LEFT TO SPEND</div><div class="big" id="left"></div></div>
-        <label style="width:120px">MY BUDGET<input id="budget" inputmode="decimal" placeholder="$"></label></div>
-      <div class="row small"><span id="amp"></span><span id="kanto"></span></div>
+    <div class="col" id="top"><div id="homeBooth"></div>
+      <input id="q" type="search" aria-label="Find a card" placeholder="Find a card by name or number"></div>
+    <div class="tabs" id="homeTabs"></div>
+    <div class="box col" id="stats">
+      <button id="line" aria-expanded="false"><b id="left"></b><span id="amp"></span><span id="kanto"></span><span aria-hidden="true">▾</span></button>
+      <label id="budgetBox" hidden>MY BUDGET<input id="budget" inputmode="decimal" placeholder="$"></label>
     </div>
     <div class="box col" id="offline" hidden><button class="sm" id="offlineBtn">Save for offline</button><div class="small" id="offlineNote" aria-live="polite"></div></div>
-    <div class="tabs" id="homeTabs"></div>
     <div class="grid" id="grid"></div>
   </section>
 
@@ -274,12 +277,12 @@ function chips(box,cur,pick){box.replaceChildren(...['All','Ampharos','151'].map
 
 function renderStats(){
   const b=budget();
-  $('left').textContent=b?money(b-spent()):'Not set';
+  $('left').textContent=b?money(b-spent())+' left':'Set budget';
   $('left').style.color=b&&spent()>b?'var(--red)':'';
   if(document.activeElement!==$('budget'))$('budget').value=b||'';
   const amp=cards.filter(c=>c.g==='A'),kan=cards.filter(c=>c.g!=='A'&&c.d<=151),dex=new Set(kan.filter(has).map(c=>c.d));
-  $('amp').textContent=`Ampharos ${amp.filter(has).length} of ${amp.length}`;
-  $('kanto').textContent=`Kanto 151: ${dex.size} of 151`;
+  $('amp').textContent=`Ampharos ${amp.filter(has).length}/${amp.length}`;
+  $('kanto').textContent=`151: ${dex.size}/151`;
 }
 // One tile: tap the card to check its price, tap the button to mark that you have it
 function tile(c){
@@ -399,6 +402,7 @@ function render(){
 function go(v,id){if(id&&id!==current){current=id}message='';view=v;render();scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 $('q').oninput=renderHome;
+$('line').onclick=()=>{const box=$('budgetBox');box.hidden=!box.hidden;$('line').setAttribute('aria-expanded',!box.hidden);if(!box.hidden)$('budget').focus()};
 $('budget').oninput=e=>{save('budget',{value:parseFloat(e.target.value)||0});renderHome()};
 render();
 
