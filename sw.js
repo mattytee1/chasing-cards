@@ -16,12 +16,11 @@ async function savedFirst(req, name) {
 // Newest version first: fall back to the saved copy if the signal is missing or takes over 3 seconds
 async function newestFirst(req) {
   const cache = await caches.open(APP);
-  const test = req.url.includes('preview.html'); // the test copy must never replace the saved app
-  const net = fetch(req).then(res => { if (res.ok && !test) cache.put('./', res.clone()); return res; });
+  const net = fetch(req).then(res => { if (res.ok) cache.put('./', res.clone()); return res; });
   const slow = new Promise(done => setTimeout(done, 3000));
   const first = await Promise.race([net.catch(() => null), slow]);
   if (first && first.ok) return first;
-  return (!test && await cache.match('./')) || net;
+  return (await cache.match('./')) || net;
 }
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
