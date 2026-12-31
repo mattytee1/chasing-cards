@@ -158,6 +158,12 @@ main{padding-top:calc(env(safe-area-inset-top) + 14px)}
 #qclear{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;font-size:16px;font-weight:700;color:var(--ink);padding:0}
 #owned{align-self:center;border:0;background:none;min-height:44px;padding:0 12px;font:inherit;font-size:13px;font-weight:700;text-decoration:underline;color:var(--ink)}
 #owned[hidden]{display:none}
+.minebar{display:block;width:100%;border:0;background:none;padding:4px 0;font:inherit;color:inherit;text-align:left;border-radius:8px}
+.minebar[aria-pressed=true]{background:var(--gold);padding:4px 6px}
+#mine{justify-content:space-between;align-items:center;scroll-margin-top:150px}
+#mine[hidden]{display:none}
+#mine .sm{padding:0 10px;flex:none;white-space:nowrap}
+#mine b{min-width:0}
 </style>
 </head>
 <body>
@@ -180,6 +186,7 @@ main{padding-top:calc(env(safe-area-inset-top) + 14px)}
       </div>
     </div>
     <div class="box col" id="offline" hidden><button class="sm" id="offlineBtn">Save for offline</button><div class="small" id="offlineNote" aria-live="polite"></div></div>
+    <div class="box row" id="mine" role="status" hidden></div>
     <div class="grid" id="grid"></div>
     <button id="owned" type="button" hidden></button>
   </section>
@@ -392,7 +399,7 @@ function renderStats(){
   $('left').style.color=b&&spent()>b?'var(--red)':'';
   if(document.activeElement!==$('budget'))$('budget').value=b||'';
   const amp=cards.filter(c=>c.g==='A'),kan=cards.filter(c=>c.g!=='A'&&c.d<=151),dex=new Set(kan.filter(has).map(c=>c.d));
-  $('bars').replaceChildren(meter('Ampharos',amp.filter(has).length,amp.length),meter('Kanto 151',dex.size,151));
+  $('bars').replaceChildren(mineBar('A',meter('Ampharos',amp.filter(has).length,amp.length)),mineBar('K',meter('Kanto 151',dex.size,151)));
 }
 // One tile: tap the card to check its price, tap the button to mark that you have it
 function heart(c,after){
@@ -409,17 +416,31 @@ function tile(c){
   if(!own){const h=heart(c,()=>{const next=tile(c);filter==='♥'?renderHome():wrap.replaceWith(next);next.querySelector('.heart')?.focus({preventScroll:true})});wrap.append(h)}
   return wrap;
 }
-let showOwned=false;
+let showOwned=false,mine=null;
+// each progress bar is a button that shows the cards you own for it
+const mineList=k=>cards.filter(c=>has(c)&&(k==='A'?c.g==='A':c.g!=='A'&&c.d<=151)).sort((a,b)=>a.d-b.d);
+function mineBar(k,m){
+  const b=el('button','minebar');b.type='button';b.setAttribute('aria-pressed',mine===k);
+  b.setAttribute('aria-label',(k==='A'?'Ampharos':'Kanto 151')+' cards you own, '+m.querySelector('b').textContent);m.querySelector('b').append(' ›');b.append(m);
+  b.onclick=()=>{mine=mine===k?null:k;$('q').value='';$('qclear').hidden=true;renderHome();if(mine)$('mine').scrollIntoView({block:'start'})};return b;
+}
 function renderHome(){
   renderStats();
   if(!document.activeElement?.classList.contains('here'))$('homeBooth').replaceChildren(boothBar());
-  chips($('homeTabs'),filter,f=>{filter=f;renderHome()});
+  chips($('homeTabs'),filter,f=>{filter=f;mine=null;renderHome()});
   const q=$('q').value.trim().toLowerCase();
   const list=cards.filter(c=>inFilter(c,filter)&&(!q||(c.name+' '+c.set).toLowerCase().includes(q)))
     .sort((a,b)=>has(a)-has(b)||(b.g==='A')-(a.g==='A')||a.d-b.d);
   const tucked=q?0:list.filter(has).length;
   $('grid').replaceChildren(...list.filter(c=>q||showOwned||!has(c)).map(tile));
-  $('owned').hidden=!tucked;$('owned').textContent=showOwned?'Hide owned cards':`Show owned cards (${tucked})`;
+  $('owned').hidden=!tucked||!!mine;
+  $('mine').hidden=!mine;
+  if(mine){
+    const l=mineList(mine),back=el('button','sm','Back to hunting');back.type='button';back.onclick=()=>{mine=null;renderHome();scrollTo(0,0)};
+    $('mine').replaceChildren(el('b',null,`You own ${l.length} ${mine==='A'?'Ampharos':'Kanto'} card${l.length===1?'':'s'}`+(mine==='K'?` (${new Set(l.map(c=>c.d)).size} Pokémon)`:'')),back);
+    $('grid').replaceChildren(...l.map(tile));
+    if(!l.length)$('grid').replaceChildren(el('div','box small','None yet. Tap Mark owned on a card to add it here.'));
+  }$('owned').textContent=showOwned?'Hide owned cards':`Show owned cards (${tucked})`;
   if(!list.length&&filter==='♥')$('grid').replaceChildren(el('div','box small','Tap ♡ on a card to make it a must-have.'));
 }
 
@@ -712,7 +733,7 @@ function render(){
 function go(v,id){if(id&&id!==current){current=id}message='';view=v;render();scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 $('owned').onclick=()=>{showOwned=!showOwned;renderHome()};
-$('q').oninput=()=>{$('qclear').hidden=!$('q').value;renderHome()};
+$('q').oninput=()=>{mine=null;$('qclear').hidden=!$('q').value;renderHome()};
 // one tap empties the search and keeps the keyboard up for the next card
 $('qclear').onpointerdown=$('qclear').onmousedown=e=>e.preventDefault();
 $('qclear').onclick=()=>{$('q').value='';$('q').oninput();$('q').focus()};
