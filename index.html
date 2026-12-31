@@ -610,7 +610,8 @@ function renderCheck(){
 const picked=c=>!has(c)&&!!store[c.id]?.pick&&offers(c).length>0;
 
 let mode='Deals',justBought=null,cleared=[];
-const planned=()=>cards.filter(c=>store[c.id]?.pick&&offers(c).length&&(!has(c)||store[c.id].paid));
+// everything waiting in the cart, plus every card you've paid for, however you bought it
+const planned=()=>cards.filter(c=>has(c)?store[c.id]?.paid>0:picked(c));
 const saving=c=>c.base==null?-Infinity:c.base-offers(c)[0].price;
 // booths are listed in the order you first logged a price at them
 const firstSeen=n=>Math.min(...cards.flatMap(c=>(store[c.id]?.offers||[]).filter(o=>o.booth.toLowerCase()===n.toLowerCase()).map(o=>o.at||Infinity)));
@@ -671,7 +672,7 @@ function renderDeals(){
     return;
   }
   const booths=new Map();
-  planned().forEach(c=>{const o=offers(c)[0],name=has(c)?store[c.id].from||o.booth:o.booth,k=name.toLowerCase(),r=booths.get(k)||{name,items:[],sum:0};r.items.push(c);if(!has(c))r.sum+=o.price;booths.set(k,r)});
+  planned().forEach(c=>{const o=offers(c)[0],name=has(c)?store[c.id].from||o?.booth||'Booth not noted':o.booth,k=name.toLowerCase(),r=booths.get(k)||{name,items:[],sum:0};r.items.push(c);if(!has(c))r.sum+=o.price;booths.set(k,r)});
   const parts=[];
   [...booths.values()].sort((a,b)=>firstSeen(a.name)-firstSeen(b.name)).forEach(r=>{
     const h=el('div','stop');h.append(el('span',null,r.name),el('span',null,r.sum?money(r.sum):'✓ Done'));parts.push(h,...r.items.map(runRow))});
