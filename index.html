@@ -141,6 +141,11 @@ main{padding-top:calc(env(safe-area-inset-top) + 14px)}
 .mustbtn{align-self:flex-start;padding:0 12px;margin-top:4px}
 .sm.mustbtn[aria-pressed=true]{background:var(--ink);color:#ff8fb1}
 .musttag{font-size:13px;font-weight:700;color:#b0245a}
+.sug{grid-column:1/-1;display:flex;flex-direction:column;gap:4px}
+.sug:empty{display:none}
+.sug .sm{display:flex;gap:10px;align-items:center;text-align:left;box-shadow:none;margin:0}
+.sug b{min-width:64px}
+.sug span{font-weight:400}
 </style>
 </head>
 <body>
@@ -398,10 +403,160 @@ function renderHome(){
 }
 
 const boothNow=()=>store.booth?.value||'';
+// Vendor list for the show: name|booth numbers
+const VENDORS=`
+3 Way Collectables|154
+Adteame|125, 126
+Average Collector|191
+Bandle City Boyz|32A
+BC Sports Memorabilia|111, 112
+BCJ Cards|78
+Big Back Cards|84
+Big Daddy Cardboard|35, 35A
+Bluemiraj|9 to 12
+Canadian Trubbish|202B
+Card Kennel TCG|131
+Card Shiro|161
+Cardan's Collectibles|107, 108
+Cascadia Cardboard|114, 115
+Casehitter Collectibles|8A
+CBro Hobbies|145, 146
+Centre Court Collectables|165, 166
+Chatman Just A Guy|204
+Chillzard|123
+Chuggie TCG|159, 160
+Clvrdoodle|77
+Costco Wholesale|181, 182
+Covenant Collectibles|105, 106
+Curated Collectables|237 to 240
+DDE TCG|148 to 150
+Dream Cards|25 to 28
+Drop The Cards|5
+Duc Nguyen|229, 230
+EC Emporio|93 to 104
+Eric Hui|156
+EV Collectibles|151, 152
+Fiendz Collect|133 to 135, 139, 140
+Frothinbros|233
+Galaxy Collectables & Auctions|193, 194
+G&E Cards-Games & Collectibles|147
+Gencard TCG|36, 121, 122
+Glitter Grove TCG|21
+Grails of Eidos|17
+Grandline Grails|180
+Hehe XD|245
+Holo Hamster|178
+Hunchoslabs|83
+Hydes Maker Factory|127, 128
+Hypefindz TCG|8
+Impetus Collectibles|117 to 119
+Ink Collectibles|196
+IWantMudkip|183
+JCE Emporium|195
+Jem Mints|20
+JK.Collections|157, 158
+Jon.TCG|69 to 76
+Kaizen TCG|136 to 138
+KD Collectibles|169, 170
+Kraizeyy Collecting|129
+Laodengopcg|116
+Leaf Storm TCG|144
+Let's Collect Cards|1 to 4
+Level Up Card Co|90 to 92
+Lisa Express|13
+Lucky Collectors Corner|16
+Maison Dash Collects|234
+Maniac Cards & Collectibles|246, 247
+Mayze Collects|124
+Mega Eevee|142
+Meta Junction|9 to 12
+Mitsunyah|185
+Mr.Red TCG|29, 30
+My Elite Trainer Box|120A
+MyGoalFitness TCG|45 to 48, 51 to 60
+Namedbrian|202A
+Nevermiss TCG|207 to 209
+New Legacy Entertainment|213
+Night Market Collector|175, 176
+Nostalgia Cards & Collectables|241 to 244
+Obsidian Games|199 to 202
+Oz Fan|214
+Pacific Pulls|113
+PLCool Collections|186
+Pocket Change Collectibles|79, 80
+Pokemaniacs TCG|171
+Pokepost Collectibles|61, 62
+Pokesmart|192
+Pokeswirl|81, 82
+Pokewings YVR|184
+Pok'n and Pal'n|205, 206
+PP Up Collectibles|63, 64
+Ray.Pkmn.TCG|7
+Rayquaza Collected|190
+Rayverse TCG|49, 50
+RCF TCG|15
+Relazz Rips|87, 88
+Ribbonvault.Nova|89
+Ripreon|22
+Robbie Hockey|173, 174
+Royal Card Shop|172
+Screen Free Games|153
+Second Generation TCG|169, 170
+Secret Panda Vault|143
+Shaka Collectables|85, 86
+Shiny Cardboard Collector|18, 19
+Shiny Cardboard Company|236
+ShinyBanana|141
+Shoeys Cards|67, 68
+Silph Club|187 to 189
+Sleepy Cards|210
+SMC TCG|177
+Snowy Cards|155
+SNR Cards 21|216
+Soho Cards|248
+S&P TCG|120
+SparkVault.RM|179
+Spence's Hobby Stop|203
+Step Collectors|211, 212
+Superbest Toys and Games|197
+SuperPokeGuy|167, 168
+TCG Whiz|130
+Team Collectors|31, 32
+The 6 Vault TCG|6
+The Cardboard Plug|65, 66
+TM30 Collectibles|162
+Toaster Lab 3D & Collectibles|33, 34
+TopSeeker|132
+Turtle TCG|23, 24
+Turtles Sports Cards|109, 110
+Tyranitar Trading Co|215
+Ubiq Ube|4A
+Unfaded Nostalgia|163, 164
+Wally's|37 to 44, 40A, 41A
+What Collectable|14
+Zinger TCG|87, 88
+Zozo Kollects|198`.trim().split('\n').map(l=>{const [name,at]=l.split('|');
+  const nums=at.split(', ').flatMap(p=>{const [x,y]=p.split(' to ');return y?Array.from({length:y-x+1},(_,i)=>String(+x+i)):[x]});
+  return {name,at,nums,label:`${at} · ${name}`,key:name.toLowerCase().replace(/[^a-z0-9]/g,'')}});
+// a booth number matches from its start; anything else matches part of the vendor's name
+function findVendors(text){
+  const t=text.trim().toLowerCase(),k=t.replace(/[^a-z0-9]/g,'');if(!k||VENDORS.some(v=>v.label.toLowerCase()===t))return [];
+  if(/^\d+[a-z]?$/.test(k)){const exact=VENDORS.filter(v=>v.nums.some(n=>n.toLowerCase()===k));return exact.concat(VENDORS.filter(v=>!exact.includes(v)&&v.nums.some(n=>n.toLowerCase().startsWith(k))))}
+  return VENDORS.filter(v=>v.key.includes(k)).sort((a,b)=>b.key.startsWith(k)-a.key.startsWith(k));
+}
 function boothBar(){
-  const bar=el('label','box booth'),i=el('input','here');i.value=boothNow();i.placeholder='Which booth?';i.setAttribute('list','booths');
-  i.oninput=()=>save('booth',{value:i.value});
-  bar.append(el('b',null,"YOU'RE AT"),i);return bar;
+  const bar=el('div','box booth'),i=el('input','here'),list=el('div','sug');i.value=boothNow();i.placeholder='Booth number or vendor';i.setAttribute('aria-label',"You're at: booth number or vendor");i.autocomplete='off';
+  let closing;
+  const set=v=>{clearTimeout(closing);i.value=v;save('booth',{value:v});list.replaceChildren()};
+  i.oninput=()=>{save('booth',{value:i.value});list.replaceChildren(...findVendors(i.value).slice(0,4).map(v=>{
+    const b=el('button','sm');b.type='button';b.append(el('b',null,v.at),el('span',null,v.name));
+    b.onpointerdown=b.onmousedown=e=>e.preventDefault();b.onclick=()=>{set(v.label);i.blur()};return b}))};
+  i.onfocus=()=>{clearTimeout(closing);i.select()};
+  i.onkeydown=e=>{if(e.key==='Enter')i.blur()};
+  // a number that belongs to just one vendor fills in the name by itself
+  // iPhone can blur the box before the tap on a suggestion lands, so wait before closing the list
+  i.onblur=()=>{clearTimeout(closing);closing=setTimeout(()=>{const k=i.value.trim().toLowerCase(),m=VENDORS.filter(v=>v.nums.some(n=>n.toLowerCase()===k));if(m.length===1)set(m[0].label);else list.replaceChildren()},600)};
+  bar.append(el('b',null,"YOU'RE AT"),i,list);return bar;
 }
 function field(text,input){const l=el('label',null,text);l.append(input);return l}
 function renderCheck(){
