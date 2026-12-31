@@ -371,87 +371,86 @@ X|145|Zapdos|30th Celebration|me/30th/133|3|3.24||1`;
 const cards=DATA.trim().split('\n').map(l=>{const [g,d,name,set,p,m,e,note,got]=l.split('|');const c={g,d:+d,name,set,p,m:m?+m:null,e:e?+e:null,note:note||'',owned:!!got,no:p.split('/').pop()};c.id=p.replace(/[^a-z0-9]/gi,'-');if(!/#/.test(set)&&!set.endsWith(c.no))c.set+=' #'+c.no;return c});
 // Lower of the two prices. Exceptions: cards with shaky eBay sales use Collectr; Chansey has a manual price
 cards.forEach(c=>c.base=c.d===113&&c.g==='M'?65:/check condition before offering/.test(c.note||'')&&c.m!=null?c.m:(c.m!=null&&c.e!=null?Math.min(c.m,c.e):c.m??c.e));
-// Japanese printings with the same art: English picture path|TCGplayer id|TCGplayer US$|set|eBay sold (CAD)
-const JPDATA=`
-sv/sv03.5/166|566511|16.67|151 #166|
-sv/sv03.5/167|566512|11.31|151 #167|
-sv/sv03.5/168|566513|21.78|151 #168|34.6
-sv/sv03.5/169|566514|14.29|151 #169|
-sv/sv03.5/170|566515|18.84|151 #170|
-sv/sv03.5/171|566516|11.44|151 #171|
-sv/sv03.5/172|566517|4.69|151 #172|
-sv/sv03.5/173|566518|19.46|151 #173|
-sv/sv03.5/174|566519|3.71|151 #174|
-sv/sv03.5/175|566520|19.75|151 #175|
-sv/sv03.5/176|566521|11.56|151 #176|
-sv/sv03.5/177|566522|4.9|151 #177|
-sv/sv03.5/178|566523|3.8|151 #178|
-sv/sv03.5/179|566524|2.53|151 #179|
-sv/sv03.5/180|566525|3.41|151 #180|
-sv/sv03.5/181|566526|9.92|151 #182|
-sv/sv03.5/198|566543|95.07|151 #200|
-sv/sv03.5/199|566544|317.15|151 #201|
-sv/sv03.5/200|566545|100.74|151 #202|
-sv/sv03.5/201|566546|49.74|151 #203|
-sv/sv03.5/202|566547|63.89|151 #204|
-sv/sv03/207|567072|4.5|Ruler of the Black Flame #118|
-sv/sv03/208|567073|3.47|Ruler of the Black Flame #119|
+// Japanese printings with the same art: English picture path|TCGplayer id|Collectr US$|set|eBay sold (CAD)
+const JPDATA=`sv/sv03.5/166|566511|16.96|151 #166|
+sv/sv03.5/167|566512|10.22|151 #167|
+sv/sv03.5/168|566513|22.11|151 #168|34.6
+sv/sv03.5/169|566514|14.14|151 #169|
+sv/sv03.5/170|566515|17.83|151 #170|
+sv/sv03.5/171|566516|11.66|151 #171|
+sv/sv03.5/172|566517|5.06|151 #172|
+sv/sv03.5/173|566518|19.42|151 #173|
+sv/sv03.5/174|566519|8.16|151 #174|
+sv/sv03.5/175|566520|17.37|151 #175|
+sv/sv03.5/176|566521|11.74|151 #176|
+sv/sv03.5/177|566522|6.17|151 #177|
+sv/sv03.5/178|566523|5.33|151 #178|
+sv/sv03.5/179|566524|3.22|151 #179|
+sv/sv03.5/180|566525|5.00|151 #180|
+sv/sv03.5/181|566526|10.72|151 #182|
+sv/sv03.5/198|566543|109.93|151 #200|
+sv/sv03.5/199|566544|307.41|151 #201|
+sv/sv03.5/200|566545|101.02|151 #202|
+sv/sv03.5/201|566546|36.22|151 #203|
+sv/sv03.5/202|566547|55.71|151 #204|
+sv/sv03/207|567072|4.27|Ruler of the Black Flame #118|
+sv/sv03/208|567073|3.98|Ruler of the Black Flame #119|
 me/me03/099|674411|1.16|Nihil Zero #92|
 sv/sv10/202|629049|2.05|Glory of Team Rocket #108|
-sv/sv05/176|568413|5.02|Wild Force #79|
-sv/sv02/211|565936|14.53|Clay Burst #74|
-me/me03/094|674405|6.85|Nihil Zero #86|
-sv/sv09/184|615002|122.02|Battle Partners #126|
-me/me03/119|674431|18.6|Nihil Zero #112|
-me/me01/138|647176|3.83|Mega Brave #67|
-sv/sv03/199|567064|14.69|Ruler of the Black Flame #110|
-me/me02/105|655870|2.53|Inferno X #91|
-sv/sv03/198|567063|5.27|Ruler of the Black Flame #109|
-sv/sv08/208|587723|3.29|Super Electric Breaker #116|
-me/me02.5/239|665877|1.44|MEGA Dream ex #206|
+sv/sv05/176|568413|5.88|Wild Force #79|
+sv/sv02/211|565936|18.36|Clay Burst #74|
+me/me03/094|674405|6.80|Nihil Zero #86|
+sv/sv09/184|615002|79.95|Battle Partners #126|
+me/me03/119|674431|18.60|Nihil Zero #112|
+me/me01/138|647176|3.79|Mega Brave #67|
+sv/sv03/199|567064|14.24|Ruler of the Black Flame #110|
+me/me02/105|655870|2.55|Inferno X #91|
+sv/sv03/198|567063|7.10|Ruler of the Black Flame #109|
+sv/sv08/208|587723|3.74|Super Electric Breaker #116|
+me/me02.5/239|665877|1.46|MEGA Dream ex #206|
 sv/sv10/203|629050|10.31|Glory of Team Rocket #109|
 me/me03/121|674433|50.76|Nihil Zero #114|
-sv/sv06.5/078|566326|11.34|Night Wanderer #75|
-me/me06/106|709231|3.53|Storm Emeralda #78|
-sv/sv06/181|566130|7.22|Crimson Haze #75|
-sv/sv10/189|623317|3.75|Heat Wave Arena #69|
-sv/sv01/204|568308|17.04|Violet ex #82|
-me/me05/090|695014|2.95|Abyss Eye #87|
-sv/sv05/177|568414|28.83|Wild Force #80|41.8
+sv/sv06.5/078|566326|10.10|Night Wanderer #75|
+me/me06/106|709231|3.63|Storm Emeralda #78|
+sv/sv06/181|566130|6.83|Crimson Haze #75|
+sv/sv10/189|623317|3.93|Heat Wave Arena #69|
+sv/sv01/204|568308|16.91|Violet ex #82|
+me/me05/090|695014|2.86|Abyss Eye #87|
+sv/sv05/177|568414|25.37|Wild Force #80|41.8
 me/me02.5/284|665911|223.42|MEGA Dream ex #240|
-sv/sv01/210|568312|14.69|Violet ex #86|
-me/me01/135|647175|1.47|Mega Brave #66|
+sv/sv01/210|568312|13.70|Violet ex #86|
+me/me01/135|647175|1.49|Mega Brave #66|
 sv/sv10/199|629046|3.23|Glory of Team Rocket #105|
-sv/sv06/187|568103|15.51|Mask of Change #113|22.4
-sv/sv10/204|629051|4.68|Glory of Team Rocket #110|
-me/me01/182|647240|18.25|Mega Symphonia #89|
-sv/sv06.5/067|566318|6.46|Night Wanderer #67|9.8
-me/me05/087|695065|1.96|Abyss Eye #84|
-me/me03/118|674430|12.79|Nihil Zero #111|
-sv/sv06/168|566122|3.74|Crimson Haze #67|
-me/me04/096|683745|1.54|Ninja Spinner #94|
-sv/sv02/218|568207|2.94|Triplet Beat #84|
-sv/sv02/203|568203|103.36|Triplet Beat #80|
-me/30th/131|716908|2.49|30th Celebration #106|
-sv/sv10/194|623320|14.27|Heat Wave Arena #72|
-sv/sv06/188|566133|30.86|Crimson Haze #78|
-sv/sv09/161|614978|6.0|Battle Partners #102|
+sv/sv06/187|568103|16.82|Mask of Change #113|22.4
+sv/sv10/204|629051|4.66|Glory of Team Rocket #110|
+me/me01/182|647240|18.53|Mega Symphonia #89|
+sv/sv06.5/067|566318|6.05|Night Wanderer #67|9.8
+me/me05/087|695065|2.00|Abyss Eye #84|
+me/me03/118|674430|12.90|Nihil Zero #111|
+sv/sv06/168|566122|3.29|Crimson Haze #67|
+me/me04/096|683745|1.52|Ninja Spinner #94|
+sv/sv02/218|568207|4.84|Triplet Beat #84|
+sv/sv02/203|568203|77.40|Triplet Beat #80|
+me/30th/131|716908|2.50|30th Celebration #106|
+sv/sv10/194|623320|14.22|Heat Wave Arena #72|
+sv/sv06/188|566133|24.04|Crimson Haze #78|
+sv/sv09/161|614978|5.98|Battle Partners #102|
 sv/sv10/229|629065|81.65|Glory of Team Rocket #124|
-me/me02.5/290|665917|131.99|MEGA Dream ex #246|
+me/me02.5/290|665917|132.10|MEGA Dream ex #246|
 sv/sv10/231|629066|341.52|Glory of Team Rocket #125|
-me/me02.5/281|665908|63.5|MEGA Dream ex #237|
-sv/sv04.5/232|567746|463.96|Shiny Treasure ex #347|
-me/me01/133|647173|5.34|Mega Brave #64|
-me/me01/134|647174|3.44|Mega Brave #65|
-me/me01/177|647196|33.76|Mega Brave #87|
-sv/sv03/223|567088|165.41|Ruler of the Black Flame #134|
-sv/sv04.5/234|567748|205.59|Shiny Treasure ex #349|
-me/me02/125|655886|559.57|Inferno X #110|
-sv/sv08/238|587699|257.71|Super Electric Breaker #132|
-me/me02.5/277|665905|114.29|MEGA Dream ex #234|
+me/me02.5/281|665908|63.63|MEGA Dream ex #237|
+sv/sv04.5/232|567746|393.71|Shiny Treasure ex #347|
+me/me01/133|647173|5.36|Mega Brave #64|
+me/me01/134|647174|3.45|Mega Brave #65|
+me/me01/177|647196|33.64|Mega Brave #87|
+sv/sv03/223|567088|152.12|Ruler of the Black Flame #134|
+sv/sv04.5/234|567748|170.78|Shiny Treasure ex #349|
+me/me02/125|655886|562.83|Inferno X #110|
+sv/sv08/238|587699|207.90|Super Electric Breaker #132|
+me/me02.5/277|665905|115.29|MEGA Dream ex #234|
 sv/sv10/233|629067|74.56|Glory of Team Rocket #126|
-me/me02.5/226|665870|9.51|MEGA Dream ex #199|
-sv/sv10/193|623319|24.12|Heat Wave Arena #71|
+me/me02.5/226|665870|9.44|MEGA Dream ex #199|
+sv/sv10/193|623319|24.10|Heat Wave Arena #71|
 me/30th/133|716910|2.43|30th Celebration #108|`.trim().split('\n').map(l=>l.split('|'));
 const twins=JPDATA.map(([p,jid,usd,label,ebay])=>{const en=cards.find(c=>c.p===p);if(!en)return;const m=Math.round(usd*1.4405*100)/100,e=ebay?+ebay:null;
   const t={...en,id:'jp-'+en.id,p:'jp/'+en.id,set:'JP · '+label,m,e,base:e==null?m:Math.min(m,e),note:'',owned:false,jp:+jid,en:en.id};en.twin=t.id;t.twin=en.id;return t}).filter(Boolean);
@@ -719,7 +718,7 @@ function renderCheck(){
   const head=el('div','box row'),pic=art(c);pic.style.width='92px';pic.style.flex='none';
   const info=el('div','col');info.style.flex='1';info.style.gap='4px';
   const h=el('h1',null,c.name);h.style.fontSize='24px';info.append(h,el('div','small',c.set));
-  [[c.jp?'TCGplayer':'Collectr',c.m],['eBay sold',c.e]].forEach(([l,v])=>{const r=el('div','row');r.append(el('span',null,l),el('b',null,v==null?'not checked':money(v)));info.append(r)});
+  [['Collectr',c.m],['eBay sold',c.e]].forEach(([l,v])=>{const r=el('div','row');r.append(el('span',null,l),el('b',null,v==null?'not checked':money(v)));info.append(r)});
   const link=el('a','small','Check TCGplayer live');link.href='https://www.tcgplayer.com/search/pokemon/product?q='+encodeURIComponent(c.name+' '+c.no);if(c.jp)link.href='https://www.tcgplayer.com/product/'+c.jp;link.target='_blank';link.rel='noopener';info.append(link);
   if(!has(c)){const b=el('button','sm mustbtn',must(c)?'♥ Must-have':'♡ Make must-have');b.setAttribute('aria-pressed',must(c));b.onclick=()=>{save(c.en||c.id,{must:!must(c)});render()};b.innerHTML=heartSvg(must(c));b.setAttribute('aria-label',must(c)?'Remove must-have':'Make must-have');head.append(b)}
   head.prepend(pic,info);
