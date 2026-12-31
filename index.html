@@ -758,7 +758,7 @@ function renderCheck(){
   if(has(c)){const own=el('div','box row');
     const undo=el('button','sm',"I don't have it");undo.onclick=()=>{disown(c);message='';render()};
     own.append(el('b',null,store[c.id]?.paid?`✓ Bought for ${money(store[c.id].paid)}`:'✓ Already owned'),undo);parts.push(own)}
-  else{const own=el('button','sm','I already have this one');own.onclick=()=>{save(c.id,{got:true,paid:0});render()};parts.push(form,seen,own)}
+  else parts.push(form,seen);
   if(has(c)&&list.length)parts.push(seen);
   if(c.note){const n=el('div','box small',c.note);parts.push(n)}
   s.replaceChildren(...parts);
