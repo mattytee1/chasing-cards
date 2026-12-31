@@ -164,6 +164,10 @@ main{padding-top:calc(env(safe-area-inset-top) + 14px)}
 #mine[hidden]{display:none}
 #mine .sm{padding:0 10px;flex:none;white-space:nowrap}
 #mine b{min-width:0}
+#line{min-height:48px}
+#line b{font-size:16px;font-weight:700}
+#edit{flex:none;display:flex;align-items:center;height:32px;padding:0 12px;border:2px solid #b9b7c9;border-radius:16px;font-size:13px;font-weight:700;color:var(--ink)}
+#line:active #edit{background:#eceaf4}
 </style>
 </head>
 <body>
@@ -174,9 +178,8 @@ main{padding-top:calc(env(safe-area-inset-top) + 14px)}
   <section id="home" class="col">
     <div class="col" id="top"><div id="homeBooth"></div>
       <div id="qwrap"><input id="q" type="search" aria-label="Find a card" placeholder="Find a card by name or number"><button id="qclear" type="button" aria-label="Clear search" hidden>✕</button></div></div>
-    <div class="tabs" id="homeTabs"></div>
     <div class="box col" id="stats">
-      <button id="line" aria-expanded="false"><b id="left"></b><span aria-hidden="true">▾</span></button>
+      <button id="line" aria-expanded="false"><b id="left"></b><span id="edit">Set budget</span></button>
       <div id="bars" class="col"></div>
       <label id="budgetBox" hidden>MY BUDGET<input id="budget" inputmode="decimal" placeholder="$"></label>
       <div id="backup" hidden>
@@ -185,10 +188,11 @@ main{padding-top:calc(env(safe-area-inset-top) + 14px)}
         <input id="restoreFile" type="file" accept=".json,application/json,text/plain" hidden>
       </div>
     </div>
-    <div class="box col" id="offline" hidden><button class="sm" id="offlineBtn">Save for offline</button><div class="small" id="offlineNote" aria-live="polite"></div></div>
+    <div class="tabs" id="homeTabs"></div>
     <div class="box row" id="mine" role="status" hidden></div>
     <div class="grid" id="grid"></div>
     <button id="owned" type="button" hidden></button>
+    <div class="box col" id="offline" hidden><button class="sm" id="offlineBtn">Save for offline</button><div class="small" id="offlineNote" aria-live="polite"></div></div>
   </section>
 
   <section id="check" class="col" hidden></section>
@@ -395,7 +399,8 @@ function meter(label,value,max,note){
 }
 function renderStats(){
   const b=budget();
-  $('left').textContent=b?money(b-spent())+' left':'Set budget';
+  $('left').textContent=b?money(b-spent())+' left':'No budget yet';
+  $('edit').textContent=!$('budgetBox').hidden?'Done':b?'Edit budget':'Set budget';
   $('left').style.color=b&&spent()>b?'var(--red)':'';
   if(document.activeElement!==$('budget'))$('budget').value=b||'';
   const amp=cards.filter(c=>c.g==='A'),kan=cards.filter(c=>c.g!=='A'&&c.d<=151),dex=new Set(kan.filter(has).map(c=>c.d));
@@ -755,7 +760,7 @@ $('restoreFile').onchange=async e=>{
   yes.onclick=()=>{const old=Object.keys(store);store=data.store;keep();if(col)new Set([...old,...Object.keys(store)]).forEach(k=>col.doc(k).set(store[k]||{}).catch(()=>{}));render();say('Restored.')};
   say(el('span',null,`Replace everything with the backup from ${new Date(data.at).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}?`),yes,no);
 };
-$('line').onclick=()=>{const box=$('budgetBox');box.hidden=!box.hidden;$('backup').hidden=box.hidden;$('backupSay').replaceChildren();$('line').setAttribute('aria-expanded',!box.hidden);if(!box.hidden)$('budget').focus()};
+$('line').onclick=()=>{const box=$('budgetBox');box.hidden=!box.hidden;$('backup').hidden=box.hidden;$('backupSay').replaceChildren();$('line').setAttribute('aria-expanded',!box.hidden);$('edit').textContent=!box.hidden?'Done':budget()?'Edit budget':'Set budget';if(!box.hidden)$('budget').focus()};
 $('budget').oninput=e=>{save('budget',{value:parseFloat(e.target.value)||0});renderHome()};
 render();
 
