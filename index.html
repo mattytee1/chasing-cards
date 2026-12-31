@@ -10,26 +10,26 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Card Hunt">
 <meta name="theme-color" content="#8fd0f0">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#22223a;--cream:#fffbea;--sky:#8fd0f0;--gold:#ffd23f;--mint:#bfeea8;--red:#b92f24}
 *{box-sizing:border-box}
-body{margin:0;background:var(--sky);color:var(--ink);font:500 16px/1.3 Rubik,system-ui,sans-serif;color-scheme:light}
+body{margin:0;background:var(--sky);color:var(--ink);font:400 16px/1.3 Rubik,system-ui,sans-serif;color-scheme:light}
 main{max-width:520px;margin:0 auto;padding:14px 14px 90px;display:flex;flex-direction:column;gap:10px}
-h1{margin:0;font-size:26px}h2{margin:0;font-size:16px}
+h1{margin:0;font-size:24px}h2{margin:0;font-size:16px}
 button,input{font:inherit;color:var(--ink)}button{cursor:pointer}a{color:var(--ink)}
 .box{background:var(--cream);border:4px solid var(--ink);border-radius:14px;padding:10px 12px}
 .col{display:flex;flex-direction:column;gap:8px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.small{font-size:12px;font-weight:700}
-.big{font-size:34px;font-weight:900}
-input{height:48px;border:3px solid var(--ink);border-radius:10px;padding:0 10px;background:#fff;min-width:0;width:100%;font-size:17px}
-label{display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:700}
+.small{font-size:13px;font-weight:700}
+.big{font-size:24px;font-weight:700}
+input{height:48px;border:3px solid var(--ink);border-radius:10px;padding:0 10px;background:#fff;min-width:0;width:100%;font-size:16px}
+label{display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:700}
 .tabs,.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.chip{min-height:44px;border:3px solid var(--ink);border-radius:22px;background:var(--cream);font-weight:900}
+.chip{min-height:44px;border:3px solid var(--ink);border-radius:22px;background:var(--cream);font-weight:700}
 .chip[aria-pressed=true]{background:var(--gold)}
 .card{padding:5px;border-radius:10px;display:flex;flex-direction:column;gap:3px;text-align:left;content-visibility:auto;contain-intrinsic-size:auto 270px}
-.art{aspect-ratio:63/88;border-radius:5px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:5px;font-size:11px;font-weight:900;background:var(--gold)}
+.art{aspect-ratio:63/88;border-radius:5px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:5px;font-size:13px;font-weight:700;background:var(--gold)}
 .art.k{background:#ffb0a0}
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .card.got .open{opacity:.55}
@@ -37,14 +37,14 @@ label{display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:700}
 .mark{min-height:44px;border:3px solid var(--ink);border-radius:10px;background:#fff;font-weight:700;font-size:13px}
 .mark[aria-pressed=true]{background:var(--mint)}
 .name,.set{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;text-align:center}
-.name{font-size:13px;font-weight:900;line-height:15px;margin-top:3px}
-.set{font-size:11px;line-height:13px;color:#57576e}
-.price{font-size:17px;font-weight:900}
+.name{font-size:13px;font-weight:700;line-height:15px;margin-top:3px}
+.set{font-size:13px;line-height:13px;color:#57576e}
+.price{font-size:16px;font-weight:700}
 .open .price{margin-top:auto;padding-top:4px;align-self:center}
 .nums{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
 .nums .box{padding:6px 4px}
 .verdict{border-radius:8px;padding:8px 10px;font-weight:700;background:#eceaf4}
-.go{min-height:50px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:900;font-size:18px;box-shadow:0 4px 0 #7d1f18}
+.go{min-height:50px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:700;font-size:16px;box-shadow:0 4px 0 #7d1f18}
 .sm{min-height:44px;min-width:52px;border:3px solid var(--ink);border-radius:10px;background:#fff;font-weight:700;padding:0 8px}
 .line{padding:5px 0;border-bottom:2px dashed #cfc9ae}
 .line span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -55,13 +55,78 @@ nav button[aria-current=page]{background:var(--gold);color:var(--ink)}
 #q{border-width:4px;flex:none}
 #stats{padding:2px 12px}
 #line{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;border:0;background:none;padding:0;font-size:13px;font-weight:700}
-#line b{font-size:16px;font-weight:900}
+#line b{font-size:16px;font-weight:700}
 #budgetBox{padding-bottom:8px}
 .booth{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;background:var(--gold);padding:6px 8px 6px 12px}
 .booth b{font-size:13px}.booth input{height:44px}
 #offline.done{background:none;border:0;padding:0}#offline.done button{display:none}
 #notice{display:none}
 [hidden]{display:none!important}
+.seg{display:flex;gap:4px;background:#23213a;border-radius:12px;padding:4px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;color:#fff;font:inherit;font-weight:700;font-size:16px}
+.seg button[aria-pressed="true"]{background:#fff;color:#23213a}
+.deal{display:flex;gap:10px;align-items:center;padding:8px}
+.deal .thumb{width:58px;flex:none;border:0;background:none;padding:0}
+.deal .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:400;line-height:1.35;overflow-wrap:anywhere}
+.deal .info .nm{font-size:16px;font-weight:700}
+.deal .info .sub{color:#5a5870}
+.deal .info .ask{margin-top:8px}
+.deal .info .ask b{font-size:16px;font-weight:700}
+.deal .info .save{color:#17663a;font-size:13px}
+.deal .info .save.over{color:#8a4b00}
+.deal .info .pl{display:flex;justify-content:space-between;gap:8px;padding:2px 6px;border-radius:6px}
+.deal .info .pl.first{margin-top:8px}
+.deal .info .pl b{font-size:16px}
+.deal .info .pl.you{background:var(--mint);font-weight:700}
+.paidbox{display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:700}
+.deal .side{flex:none;width:92px;display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center}
+.deal .side b{font-size:16px}
+.deal button.mark{margin:0;min-height:44px}
+.deal input{width:100%;min-width:0;text-align:center;font-weight:700;padding:6px}
+.tag{align-self:flex-start;border-radius:6px;padding:2px 6px;font-weight:700}
+.stop{display:flex;justify-content:space-between;font-weight:700;font-size:24px;padding:6px 4px 0}
+.deal.done{opacity:.6}
+/* picture as tall as the row: the height comes from the text, the width follows the card shape */
+.deal{align-items:stretch}
+.deal .info{justify-content:center}
+.deal .side{justify-content:center}
+.deal .thumb{width:72px;display:flex;align-items:center}
+.deal .thumb .art{width:100%}
+#run .deal .thumb{width:84px}
+
+/* ---- design system ----
+   colour jobs: yellow = selected or where you are, green = good price, orange = over market, navy = do something, red = over budget
+   one button: navy edge, 12px corners, hard shadow that presses down */
+h1{font-size:24px}h2{font-size:16px}
+.chip,.mark,.sm,.go{border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink);font-weight:700;background:#fff;color:var(--ink);margin-bottom:4px;transition:transform .05s,box-shadow .05s}
+.chip:active,.mark:active,.sm:active,.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.chip[aria-pressed=true],.mark[aria-pressed=true]{background:var(--gold)}
+.go,.mark.primary{background:var(--ink);color:#fff;box-shadow:0 4px 0 #7a79a0}
+.go:active,.mark.primary:active{box-shadow:0 1px 0 #7a79a0}
+.go{font-size:16px}
+.deal button.mark{margin:0 0 4px}
+.seg{background:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--gold);color:var(--ink)}
+.booth{background:var(--gold)}
+.deal .info .pl.you{background:none;border:2px solid var(--ink)}
+.deal{position:relative}
+.deal.done.pop{animation:settle 1.6s ease both;z-index:1}
+.fx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.got-it{background:var(--gold);border:4px solid var(--ink);border-radius:14px;box-shadow:0 5px 0 var(--ink);padding:8px 18px;font-size:24px;font-weight:700;animation:bounce 1.6s cubic-bezier(.3,1.6,.5,1) both}
+.fx i{position:absolute;font-style:normal;font-size:24px;color:var(--gold);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;animation:burst .9s ease-out both}
+@keyframes bounce{0%{transform:scale(.2) rotate(-12deg);opacity:0}25%{transform:scale(1) rotate(-4deg);opacity:1}80%{transform:scale(1) rotate(-4deg);opacity:1}100%{transform:scale(.9) translateY(-8px);opacity:0}}
+@keyframes burst{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.1) rotate(120deg);opacity:0}}
+@keyframes settle{0%,75%{opacity:1}100%{opacity:.6}}
+@media (prefers-reduced-motion:reduce){.fx i{display:none}.got-it,.deal.done.pop{animation:none}}
+.deal .info .pl.paidline{background:var(--gold);font-weight:700}
+.mt{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:2px}
+.bar{height:16px;border:3px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden}
+.bar div{height:100%;background:#1f7ae0;transition:width .5s}
+.meter.over .bar{background:var(--red)}
+#bars{padding-bottom:8px;gap:6px}
+.deal .info .save.great{align-self:flex-start;background:var(--mint);border-radius:6px;padding:2px 6px;font-weight:700}
+.key{font-size:13px;font-weight:700;text-align:center}
+.clear{align-self:flex-end;padding:0 14px}
 </style>
 </head>
 <body>
@@ -73,7 +138,8 @@ nav button[aria-current=page]{background:var(--gold);color:var(--ink)}
       <input id="q" type="search" aria-label="Find a card" placeholder="Find a card by name or number"></div>
     <div class="tabs" id="homeTabs"></div>
     <div class="box col" id="stats">
-      <button id="line" aria-expanded="false"><b id="left"></b><span id="amp"></span><span id="kanto"></span><span aria-hidden="true">▾</span></button>
+      <button id="line" aria-expanded="false"><b id="left"></b><span aria-hidden="true">▾</span></button>
+      <div id="bars" class="col"></div>
       <label id="budgetBox" hidden>MY BUDGET<input id="budget" inputmode="decimal" placeholder="$"></label>
     </div>
     <div class="box col" id="offline" hidden><button class="sm" id="offlineBtn">Save for offline</button><div class="small" id="offlineNote" aria-live="polite"></div></div>
@@ -83,14 +149,14 @@ nav button[aria-current=page]{background:var(--gold);color:var(--ink)}
   <section id="check" class="col" hidden></section>
 
   <section id="deals" class="col" hidden>
-    <h1>Best Deals</h1>
+    <div class="seg" id="modeTabs"></div>
     <div class="box col" id="plan" style="position:sticky;top:8px;z-index:2" aria-live="polite"></div>
     <div class="tabs" id="dealTabs"></div>
-    <div class="grid" id="dealGrid" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
-    <div class="box col" id="run"></div>
+    <div class="col" id="dealGrid"></div>
+    <div class="col" id="run"></div>
   </section>
 </main>
-<nav aria-label="Main"><button data-v="home">Home</button><button data-v="check">Price check</button><button data-v="deals">Best Deals</button></nav>
+<nav aria-label="Main"><button data-v="home">Home</button><button data-v="check">Price check</button><button data-v="deals">Shop</button></nav>
 <datalist id="booths"></datalist>
 <script>
 // Each line: group|dex number|name|set|picture path|Collectr price|eBay last sold|note|already owned
@@ -275,14 +341,19 @@ document.addEventListener('securitypolicyviolation',e=>{if(e.blockedURI.includes
 
 function chips(box,cur,pick){box.replaceChildren(...['All','Ampharos','151'].map(l=>{const b=el('button','chip',l);b.setAttribute('aria-pressed',l===cur);b.onclick=()=>pick(l);return b}))}
 
+// a chunky health-bar: label and count on top, fill underneath
+function meter(label,value,max,note){
+  const m=el('div','meter'),top=el('div','mt'),bar=el('div','bar'),fill=el('div');
+  top.append(el('span',null,label),el('b',null,note??`${value}/${max}`));
+  fill.style.width=Math.max(0,Math.min(100,max?value/max*100:0))+'%';bar.setAttribute('aria-hidden','true');bar.append(fill);m.append(top,bar);return m;
+}
 function renderStats(){
   const b=budget();
   $('left').textContent=b?money(b-spent())+' left':'Set budget';
   $('left').style.color=b&&spent()>b?'var(--red)':'';
   if(document.activeElement!==$('budget'))$('budget').value=b||'';
   const amp=cards.filter(c=>c.g==='A'),kan=cards.filter(c=>c.g!=='A'&&c.d<=151),dex=new Set(kan.filter(has).map(c=>c.d));
-  $('amp').textContent=`Ampharos ${amp.filter(has).length}/${amp.length}`;
-  $('kanto').textContent=`151: ${dex.size}/151`;
+  $('bars').replaceChildren(meter('Ampharos',amp.filter(has).length,amp.length),meter('Kanto 151',dex.size,151));
 }
 // One tile: tap the card to check its price, tap the button to mark that you have it
 function tile(c){
@@ -315,12 +386,12 @@ function renderCheck(){
   if(!c){const box=el('div','box col');const b=el('button','go','Pick a card');b.onclick=()=>go('home');box.append(el('h2',null,'Which card are you checking?'),b);s.replaceChildren(box);return}
   const head=el('div','box row'),pic=art(c);pic.style.width='92px';pic.style.flex='none';
   const info=el('div','col');info.style.flex='1';info.style.gap='4px';
-  const h=el('h1',null,c.name);h.style.fontSize='22px';info.append(h,el('div','small',c.set));
+  const h=el('h1',null,c.name);h.style.fontSize='24px';info.append(h,el('div','small',c.set));
   [['Collectr',c.m],['eBay sold',c.e]].forEach(([l,v])=>{const r=el('div','row');r.append(el('span',null,l),el('b',null,v==null?'not checked':money(v)));info.append(r)});
   const link=el('a','small','Check TCGplayer live');link.href='https://www.tcgplayer.com/search/pokemon/product?q='+encodeURIComponent(c.name+' '+c.no);link.target='_blank';link.rel='noopener';info.append(link);
   head.append(pic,info);
   const nums=el('div','nums');
-  [['OFFER (90%)',opening(c),'var(--gold)'],['HAPPY UP TO',c.base??happy(c),'var(--mint)']].forEach(([l,v,bg],i)=>{const d=el('div','box');d.style.background=bg;d.append(el('div','small',l),el('div','big',i===0&&v==null&&happy(c)!=null?'skip':money(v)));nums.append(d)});
+  [['OFFER (90%)',opening(c),'var(--cream)'],['HAPPY UP TO',c.base??happy(c),'var(--cream)']].forEach(([l,v,bg],i)=>{const d=el('div','box');d.style.background=bg;d.append(el('div','small',l),el('div','big',i===0&&v==null&&happy(c)!=null?'skip':money(v)));nums.append(d)});
 
   const form=el('form','box col');form.append(el('h2',null,'This vendor'));
   const price=el('input');price.id='vprice';price.inputMode='decimal';price.placeholder='$';
@@ -333,12 +404,12 @@ function renderCheck(){
   const log=el('button','go','LOG PRICE');
   form.append(two,verdict,log);
   form.onsubmit=e=>{e.preventDefault();const n=parseFloat(price.value);if(!(n>0)){price.focus();return}
-    save(c.id,{offers:[...(store[c.id]?.offers||[]),{booth:boothNow().trim()||'Unnamed booth',price:n}]});message='Price logged.';render()};
+    save(c.id,{offers:[...(store[c.id]?.offers||[]),{booth:boothNow().trim()||'Unnamed booth',price:n,at:Date.now()}]});message='Price logged.';render()};
 
   const seen=el('div','box');seen.append(el('h2',null,'Seen so far'));
   const list=offers(c);
   if(!list.length)seen.append(el('div','small','Prices you log show up here, cheapest first.'));
-  list.forEach((o,i)=>{const r=el('div','row line');r.style.fontWeight=i?500:900;
+  list.forEach((o,i)=>{const r=el('div','row line');r.style.fontWeight=i?400:700;
     const buy=el('button','sm','Buy');buy.onclick=()=>{save(c.id,{got:true,paid:o.price,from:o.booth});message=`Bought from ${o.booth} for ${money(o.price)}.`;render()};
     const del=el('button','sm','✕');del.setAttribute('aria-label',`Remove ${money(o.price)} from ${o.booth}`);
     del.onclick=()=>{const all=[...store[c.id].offers];all.splice(all.findIndex(x=>x.booth===o.booth&&x.price===o.price),1);save(c.id,{offers:all});message='Price removed.';render()};
@@ -347,7 +418,7 @@ function renderCheck(){
   // Browsing comes first (log prices), the buying numbers come after
   const parts=has(c)?[head]:[boothBar(),head];
   const buying=el('div','col');buying.append(el('h2',null,'When you go back to buy'),nums);
-  if(has(c)){const own=el('div','box row');own.style.background='var(--mint)';
+  if(has(c)){const own=el('div','box row');
     const undo=el('button','sm',"I don't have it");undo.onclick=()=>{save(c.id,{got:false,paid:0,from:''});message='';render()};
     own.append(el('b',null,store[c.id]?.paid?`✓ Bought for ${money(store[c.id].paid)}`:'✓ Already owned'),undo);parts.push(own)}
   else{const own=el('button','sm','I already have this one');own.onclick=()=>{save(c.id,{got:true,paid:0});render()};parts.push(form,seen,buying,own)}
@@ -358,38 +429,73 @@ function renderCheck(){
 
 const picked=c=>!has(c)&&!!store[c.id]?.pick&&offers(c).length>0;
 
+let mode='Deals',justBought=null,cleared=[];
+const planned=()=>cards.filter(c=>store[c.id]?.pick&&offers(c).length&&(!has(c)||store[c.id].paid));
+const saving=c=>c.base==null?-Infinity:c.base-offers(c)[0].price;
+// booths are listed in the order you first logged a price at them
+const firstSeen=n=>Math.min(...cards.flatMap(c=>(store[c.id]?.offers||[]).filter(o=>o.booth.toLowerCase()===n.toLowerCase()).map(o=>o.at||Infinity)));
 function renderPlan(){
   const list=cards.filter(picked),total=list.reduce((t,c)=>t+offers(c)[0].price,0),box=$('plan'),left=budget()-spent()-total;
   const big=el('div','big',!budget()?money(total):left<0?`Over by ${money(-left)}`:`${money(left)} left`);
   if(budget()&&left<0)big.style.color='var(--red)';
-  box.replaceChildren(el('div','small',budget()?'AFTER YOUR BUY LIST':'BUY LIST TOTAL'),big,
-    el('div','small',`${list.length} card${list.length===1?'':'s'} picked · ${money(total)}`+(budget()?` of ${money(budget()-spent())}`:' · set a budget on Home')));
-
-  const run=new Map();
-  list.forEach(c=>{const o=offers(c)[0],k=o.booth.toLowerCase(),r=run.get(k)||{booth:o.booth,items:[],sum:0};r.items.push([c,o]);r.sum+=o.price;run.set(k,r)});
-  const route=$('run');route.replaceChildren(el('h2',null,'Buy run: one stop per booth'));
-  if(!list.length){route.append(el('div','small','Add cards to your buy list and your stops show up here.'));return}
-  [...run.values()].sort((a,b)=>b.items.length-a.items.length).forEach(r=>{
-    const head=el('div','row');head.style.fontWeight=900;head.append(el('span',null,r.booth),el('span',null,money(r.sum)));route.append(head);
-    r.items.forEach(([c,o])=>{const d=el('div','row line small');d.append(el('span',null,`${c.name}, ${c.set}`),el('span',null,money(o.price)));route.append(d)})});
+  box.replaceChildren(el('div','small',budget()?'AFTER YOU CHECK OUT':'CART TOTAL'),big,
+    el('div','small',(budget()?`Budget ${money(budget())} · `:'')+`Spent ${money(spent())} · In cart ${money(total)}`));
+  if(budget()){const m=meter('Budget left',Math.max(0,left),budget(),`${Math.round(Math.max(0,left)/budget()*100)}%`);if(left<0)m.classList.add('over');box.append(m)}
+  $('modeTabs').replaceChildren(...['Deals','Buy run'].map(m=>{const b=el('button',null,m==='Deals'?m:`Cart (${list.length})`);b.setAttribute('aria-pressed',m===mode);b.onclick=()=>{mode=m;renderDeals();scrollTo(0,0)};return b}));
 }
-function dealTile(c){
-  const o=offers(c)[0],on=!!store[c.id]?.pick,wrap=el('div','box card');wrap.style.contentVisibility='visible';
-  const open=el('button','open'),ok=c.base==null||o.price<=c.base,tag=el('span','small',ok?'✓ Good deal':`▲ ${money(o.price-c.base)} over`);
-  tag.style.cssText=`border-radius:6px;padding:2px 6px;align-self:center;background:${ok?'var(--mint)':'#ffd9a0'}`;
-  const offer=opening(c);
-  open.append(el('span','name',c.name),el('span','set',c.set),el('span','price',money(o.price)),el('span','set',o.booth+(offer==null?'':` · offer ${money(offer)}`)),tag);
-  open.onclick=()=>go('check',c.id);
-  const add=el('button','mark',on?'✓ On buy list':'Add to buy list');add.setAttribute('aria-pressed',on);
-  add.onclick=()=>{save(c.id,{pick:!on});const next=dealTile(c);wrap.replaceWith(next);renderPlan();next.querySelector('.mark').focus({preventScroll:true})};
-  wrap.append(open,add);return wrap;
+function row(c,info,side){
+  const wrap=el('div','box deal'),thumb=el('button','thumb');thumb.setAttribute('aria-label','Open '+c.name);thumb.append(art(c));thumb.onclick=()=>go('check',c.id);
+  const i=el('div','info');i.append(...info);const s=el('div','side');s.append(...side);wrap.append(thumb,i,s);return wrap;
 }
+// name, set and card number each get their own line
+function ident(c){return [el('span','nm',c.name),el('span','sub',c.set)]}
+function dealRow(c){
+  const o=offers(c)[0],on=!!store[c.id]?.pick,d=Math.round(saving(c)*100)/100;
+  const tag=el('span','save',c.base==null?'No market price':d>0?`${money(d)} under market`:d<0?`${money(-d)} over market`:'At market');
+  if(d<0)tag.classList.add('over');
+  if(c.base&&d/c.base>=.15){tag.classList.add('great');tag.textContent=`★ ${money(d)} under market`}
+  const ask=el('span','ask');ask.append(el('b',null,money(o.price)),` at ${o.booth}`);const add=el('button',on?'mark':'mark primary',on?'✓ In cart':'Add to cart');add.setAttribute('aria-pressed',on);add.setAttribute('aria-label',(on?'Remove from buy list: ':'Add to buy list: ')+c.name);
+  add.onclick=()=>{save(c.id,{pick:!on});renderDeals()};
+  return row(c,[...ident(c),ask,tag],[add]);
+}
+function runRow(c){
+  const o=offers(c)[0],done=has(c);
+  if(done){const undo=el('button','mark','Undo');undo.onclick=()=>{save(c.id,{got:false,paid:0,from:''});renderDeals()};
+    const w=row(c,[...ident(c),paidLine(store[c.id].paid)],[undo]);w.classList.add('done');if(justBought===c.id){justBought=null;celebrate(w)}return w}
+  const paid=el('input');paid.inputMode='decimal';paid.value=o.price;paid.setAttribute('aria-label','Price paid for '+c.name);
+  const buy=el('button','mark primary','Bought');buy.onclick=()=>{const n=parseFloat(paid.value);if(!(n>0)){paid.focus();return}save(c.id,{got:true,paid:n,from:o.booth});justBought=c.id;renderDeals()};
+  const line=(label,v,cls)=>{const d=el('span',cls);d.append(el('span',null,label),el('b',null,money(v)));return d};
+  const offer=opening(c),lab=el('label','paidbox','YOU PAID');lab.append(paid);
+  return row(c,[...ident(c),line('Vendor asks',o.price,'pl first'),...(offer==null?[]:[line('You offer',offer,'pl you')])],[lab,buy]);
+}
+function celebrate(w){
+  const fx=el('div','fx');fx.setAttribute('role','status');fx.append(el('span','got-it','Got it!'));
+  for(let k=0;k<10;k++){const a=k/10*Math.PI*2,st=el('i',null,'★');st.setAttribute('aria-hidden','true');st.style.setProperty('--x',Math.round(Math.cos(a)*(k%2?150:100))+'px');st.style.setProperty('--y',Math.round(Math.sin(a)*(k%2?75:50))+'px');fx.append(st)}
+  w.classList.add('pop');w.append(fx);setTimeout(()=>{fx.remove();w.classList.remove('pop')},1600);
+}
+function paidLine(v){const d=el('span','pl first paidline');d.append(el('span',null,'✓ You paid'),el('b',null,money(v)));return d}
 function renderDeals(){
-  chips($('dealTabs'),dealFilter,f=>{dealFilter=f;renderDeals()});
-  const list=cards.filter(c=>!has(c)&&offers(c).length&&inFilter(c,dealFilter));
-  $('dealGrid').replaceChildren(...list.map(dealTile));
-  if(!list.length)$('dealGrid').replaceChildren(el('div','box small','Log vendor prices in Price check, then pick the ones to buy here.'));
+  const deals=mode==='Deals';
+  $('dealTabs').hidden=$('dealGrid').hidden=!deals;$('run').hidden=deals;
   renderPlan();
+  if(deals){
+    chips($('dealTabs'),dealFilter,f=>{dealFilter=f;renderDeals()});
+    const list=cards.filter(c=>!has(c)&&offers(c).length&&inFilter(c,dealFilter)).sort((a,b)=>saving(b)-saving(a));
+    $('dealGrid').replaceChildren(...list.map(dealRow));
+    if(list.some(c=>c.base&&saving(c)/c.base>=.15))$('dealGrid').prepend(el('div','key','★ = great deal, at least 15% under market'));
+    if(!list.length)$('dealGrid').replaceChildren(el('div','box small','Log vendor prices in Price check and your deals show up here.'));
+    return;
+  }
+  const booths=new Map();
+  planned().forEach(c=>{const o=offers(c)[0],name=has(c)?store[c.id].from||o.booth:o.booth,k=name.toLowerCase(),r=booths.get(k)||{name,items:[],sum:0};r.items.push(c);if(!has(c))r.sum+=o.price;booths.set(k,r)});
+  const parts=[];
+  [...booths.values()].sort((a,b)=>firstSeen(a.name)-firstSeen(b.name)).forEach(r=>{
+    const h=el('div','stop');h.append(el('span',null,r.name),el('span',null,r.sum?money(r.sum):'✓ Done'));parts.push(h,...r.items.map(runRow))});
+  $('run').replaceChildren(...parts);
+  const inCart=cards.filter(picked);
+  if(inCart.length){cleared=[];const b=el('button','sm clear','Clear cart');b.onclick=()=>{cleared=inCart.map(c=>c.id);cleared.forEach(id=>save(id,{pick:false}));renderDeals();scrollTo(0,0)};$('run').prepend(b)}
+  else if(cleared.length){const d=el('div','box row'),u=el('button','sm','Undo');u.onclick=()=>{cleared.forEach(id=>save(id,{pick:true}));cleared=[];renderDeals()};d.setAttribute('role','status');d.append(el('b',null,'Cart cleared'),u);$('run').prepend(d)}
+  if(!parts.length&&!cleared.length)$('run').replaceChildren(el('div','box small','Tap Add to cart on a deal and its booth shows up here.'));
 }
 
 function render(){
