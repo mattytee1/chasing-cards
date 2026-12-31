@@ -132,6 +132,15 @@ h1{font-size:24px}h2{font-size:16px}
 main{padding-top:calc(env(safe-area-inset-top) + 14px)}
 #top{top:calc(env(safe-area-inset-top) + 4px)}
 #plan{position:sticky;top:calc(env(safe-area-inset-top) + 12px);z-index:2}
+.tabs{grid-template-columns:repeat(3,minmax(0,1fr)) 56px}
+.grid .card{position:relative}
+.heart{position:absolute;top:2px;right:2px;width:44px;height:44px;border:0;background:none;font-size:16px;line-height:1;padding:0;color:var(--ink);isolation:isolate}
+.heart::before{content:"";position:absolute;inset:7px;border:2px solid var(--ink);border-radius:50%;background:#fff;z-index:-1}
+.heart[aria-pressed=true]{color:#ff8fb1}
+.heart[aria-pressed=true]::before{background:var(--ink)}
+.mustbtn{align-self:flex-start;padding:0 12px;margin-top:4px}
+.sm.mustbtn[aria-pressed=true]{background:var(--ink);color:#ff8fb1}
+.musttag{font-size:13px;font-weight:700;color:#b0245a}
 </style>
 </head>
 <body>
@@ -332,7 +341,8 @@ const has=c=>store[c.id]&&'got'in store[c.id]?store[c.id].got:c.owned;
 const offers=c=>[...(store[c.id]?.offers||[])].sort((a,b)=>a.price-b.price);
 const happy=c=>{const all=[c.base,...offers(c).map(o=>o.price)].filter(v=>v!=null);return all.length?Math.min(...all):null};
 const opening=c=>{const h=happy(c);return h==null||h<10?null:Math.min(Math.round(h*.9/5)*5,Math.floor(h))};
-const inFilter=(c,f)=>f==='All'||(f==='Ampharos'?c.g==='A':c.g!=='A'&&c.d<=151);
+const must=c=>!!store[c.id]?.must;
+const inFilter=(c,f)=>f==='All'||f==='♥'&&must(c)||f!=='♥'&&(f==='Ampharos'?c.g==='A':c.g!=='A'&&c.d<=151);
 const spent=()=>cards.reduce((s,c)=>s+(has(c)&&store[c.id]?.paid||0),0);
 const budget=()=>store.budget?.value||0;
 
@@ -345,7 +355,7 @@ function art(c){
 }
 document.addEventListener('securitypolicyviolation',e=>{if(e.blockedURI.includes('tcgdex')){blocked=true;$('notice').style.display='block';document.querySelectorAll('.art img').forEach(i=>i.remove())}});
 
-function chips(box,cur,pick){box.replaceChildren(...['All','Ampharos','151'].map(l=>{const b=el('button','chip',l);b.setAttribute('aria-pressed',l===cur);b.onclick=()=>pick(l);return b}))}
+function chips(box,cur,pick){box.replaceChildren(...['All','Ampharos','151','♥'].map(l=>{const b=el('button','chip',l);if(l==='♥')b.setAttribute('aria-label','Must-haves');b.setAttribute('aria-pressed',l===cur);b.onclick=()=>pick(l);return b}))}
 
 // a chunky health-bar: label and count on top, fill underneath
 function meter(label,value,max,note){
@@ -362,13 +372,19 @@ function renderStats(){
   $('bars').replaceChildren(meter('Ampharos',amp.filter(has).length,amp.length),meter('Kanto 151',dex.size,151));
 }
 // One tile: tap the card to check its price, tap the button to mark that you have it
+function heart(c,after){
+  const on=must(c),h=el('button','heart',on?'♥':'♡');h.type='button';h.setAttribute('aria-pressed',on);h.setAttribute('aria-label','Must-have: '+c.name+', '+c.set);
+  h.onclick=()=>{save(c.id,{must:!on});after()};return h;
+}
 function tile(c){
   const own=has(c),wrap=el('div','box card'+(own?' got':''));
   const open=el('button','open');open.append(art(c),el('span','name',c.name),el('span','set',c.set),el('span','price',tilePrice(c.base)));open.onclick=()=>go('check',c.id);
   const mark=el('button','mark',own?'✓ Owned':'Mark owned');mark.setAttribute('aria-pressed',own);mark.setAttribute('aria-label',(own?'Owned: ':'Mark owned: ')+c.name+', '+c.set);
   // swap just this tile, so the list doesn't jump while you're ticking cards off
   mark.onclick=()=>{save(c.id,{got:!has(c)});const next=tile(c);wrap.replaceWith(next);renderStats();next.querySelector('.mark').focus({preventScroll:true})};
-  wrap.append(open,mark);return wrap;
+  wrap.append(open,mark);
+  if(!own){const h=heart(c,()=>{const next=tile(c);filter==='♥'?renderHome():wrap.replaceWith(next);next.querySelector('.heart')?.focus({preventScroll:true})});wrap.append(h)}
+  return wrap;
 }
 function renderHome(){
   renderStats();
@@ -378,6 +394,7 @@ function renderHome(){
   const list=cards.filter(c=>inFilter(c,filter)&&(!q||(c.name+' '+c.set).toLowerCase().includes(q)))
     .sort((a,b)=>has(a)-has(b)||(b.g==='A')-(a.g==='A')||a.d-b.d);
   $('grid').replaceChildren(...list.map(tile));
+  if(!list.length&&filter==='♥')$('grid').replaceChildren(el('div','box small','Tap ♡ on a card to make it a must-have.'));
 }
 
 const boothNow=()=>store.booth?.value||'';
@@ -395,13 +412,14 @@ function renderCheck(){
   const h=el('h1',null,c.name);h.style.fontSize='24px';info.append(h,el('div','small',c.set));
   [['Collectr',c.m],['eBay sold',c.e]].forEach(([l,v])=>{const r=el('div','row');r.append(el('span',null,l),el('b',null,v==null?'not checked':money(v)));info.append(r)});
   const link=el('a','small','Check TCGplayer live');link.href='https://www.tcgplayer.com/search/pokemon/product?q='+encodeURIComponent(c.name+' '+c.no);link.target='_blank';link.rel='noopener';info.append(link);
+  if(!has(c)){const b=el('button','sm mustbtn',must(c)?'♥ Must-have':'♡ Make must-have');b.setAttribute('aria-pressed',must(c));b.onclick=()=>{save(c.id,{must:!must(c)});render()};info.append(b)}
   head.append(pic,info);
   const form=el('form','box col');form.append(el('h2',null,'This vendor'));
   const price=el('input');price.id='vprice';price.inputMode='decimal';price.placeholder='$';
   const two=field('THEIR PRICE',price);
   const verdict=el('div','verdict',message||'Type their price to see how it compares.');verdict.setAttribute('aria-live','polite');
   const now=el('b');now.setAttribute('aria-live','polite');
-  const offerNow=n=>{const all=[c.base,...offers(c).map(o=>o.price),n].filter(v=>v>0),h=Math.min(...all),v=(n>0||offers(c).length)&&h>=10?Math.min(Math.round(h*.9/5)*5,Math.floor(h)):null;now.textContent=v==null?'':`Buying now? Offer ${money(v)}.`;now.hidden=v==null};
+  const offerNow=n=>{const all=[c.base,...offers(c).map(o=>o.price),n].filter(v=>v>0),h=Math.min(...all),v=(n>0||offers(c).length)&&h>=10?Math.min(Math.round(h*.9/5)*5,Math.floor(h)):null;const at=n>0?n:offers(c)[0]?.price,m=must(c)&&at>0&&(c.base==null||at<=c.base*1.1);now.textContent=m?'♥ Must-have: consider buying now.'+(v==null?'':` Offer ${money(v)}.`):v==null?'':`Buying now? Offer ${money(v)}.`;now.hidden=!now.textContent};
   offerNow();
   price.oninput=()=>{offerNow(parseFloat(price.value));const n=parseFloat(price.value),base=c.base,low=offers(c)[0],seenNote=low?` Cheapest so far: ${money(low.price)} at ${low.booth}.`:'';if(!(n>0)||base==null){verdict.textContent='Type their price to see how it compares.';verdict.style.background='';return}
     const over=Math.round((n/base-1)*100);
@@ -453,7 +471,7 @@ function row(c,info,side){
   const i=el('div','info');i.append(...info);const s=el('div','side');s.append(...side);wrap.append(thumb,i,s);return wrap;
 }
 // name, set and card number each get their own line
-function ident(c){return [el('span','nm',c.name),el('span','sub',c.set)]}
+function ident(c){return [el('span','nm',c.name),el('span','sub',c.set),...(must(c)?[el('span','musttag','♥ Must-have')]:[])]}
 function dealRow(c){
   const o=offers(c)[0],on=!!store[c.id]?.pick,d=Math.round(saving(c)*100)/100;
   const tag=el('span','save',c.base==null?'No market price':d>0?`${money(d)} under market`:d<0?`${money(-d)} over market`:'At market');
@@ -485,7 +503,7 @@ function renderDeals(){
   renderPlan();
   if(deals){
     chips($('dealTabs'),dealFilter,f=>{dealFilter=f;renderDeals()});
-    const list=cards.filter(c=>!has(c)&&offers(c).length&&inFilter(c,dealFilter)).sort((a,b)=>saving(b)-saving(a));
+    const list=cards.filter(c=>!has(c)&&offers(c).length&&inFilter(c,dealFilter)).sort((a,b)=>must(b)-must(a)||saving(b)-saving(a));
     $('dealGrid').replaceChildren(...list.map(dealRow));
     if(list.some(c=>c.base&&saving(c)/c.base>=.15))$('dealGrid').prepend(el('div','key','★ = great deal, at least 15% under market'));
     if(!list.length)$('dealGrid').replaceChildren(el('div','box small','Log vendor prices in Price check and your deals show up here.'));
