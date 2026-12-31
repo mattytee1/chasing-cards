@@ -279,7 +279,7 @@ function renderStats(){
 function tile(c){
   const own=has(c),wrap=el('div','box card'+(own?' got':''));
   const open=el('button','open');open.append(art(c),el('span','name',c.name),el('span','set',c.set),el('span','price',tilePrice(c.base)));open.onclick=()=>go('check',c.id);
-  const mark=el('button','mark',own?'✓ Have it':'+ I have it');mark.setAttribute('aria-pressed',own);mark.setAttribute('aria-label',(own?'Have ':'Mark as have: ')+c.name+', '+c.set);
+  const mark=el('button','mark',own?'✓ Owned':'Mark owned');mark.setAttribute('aria-pressed',own);mark.setAttribute('aria-label',(own?'Owned: ':'Mark owned: ')+c.name+', '+c.set);
   // swap just this tile, so the list doesn't jump while you're ticking cards off
   mark.onclick=()=>{save(c.id,{got:!has(c)});const next=tile(c);wrap.replaceWith(next);renderStats();next.querySelector('.mark').focus({preventScroll:true})};
   wrap.append(open,mark);return wrap;
