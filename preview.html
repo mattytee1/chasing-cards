@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Card Hunt TEST</title>
+<meta name="claude:search" content="A phone app for a Pokémon card show: wanted cards with a budget, a price check that logs vendor prices, and the best deal found for each card.">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Card Hunt">
+<meta name="theme-color" content="#8fd0f0">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#22223a;--cream:#fffbea;--sky:#8fd0f0;--gold:#ffd23f;--mint:#bfeea8;--red:#b92f24}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sky);color:var(--ink);font:400 16px/1.3 Rubik,system-ui,sans-serif;color-scheme:light}
+main{max-width:520px;margin:0 auto;padding:14px 14px 90px;display:flex;flex-direction:column;gap:10px}
+h1{margin:0;font-size:24px}h2{margin:0;font-size:16px}
+button,input{font:inherit;color:var(--ink)}button{cursor:pointer}a{color:var(--ink)}
+.box{background:var(--cream);border:4px solid var(--ink);border-radius:14px;padding:10px 12px}
+.col{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.small{font-size:13px;font-weight:700}
+.big{font-size:24px;font-weight:700}
+input{height:48px;border:3px solid var(--ink);border-radius:10px;padding:0 10px;background:#fff;min-width:0;width:100%;font-size:16px}
+label{display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:700}
+.tabs,.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chip{min-height:44px;border:3px solid var(--ink);border-radius:22px;background:var(--cream);font-weight:700}
+.chip[aria-pressed=true]{background:var(--gold)}
+.card{padding:5px;border-radius:10px;display:flex;flex-direction:column;gap:3px;text-align:left;content-visibility:auto;contain-intrinsic-size:auto 270px}
+.art{aspect-ratio:63/88;border-radius:5px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:5px;font-size:13px;font-weight:700;background:var(--gold)}
+.art.k{background:#ffb0a0}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card.got .open{opacity:.55}
+.open{display:flex;flex-direction:column;gap:3px;border:0;background:none;padding:0;text-align:left;flex:1}
+.mark{min-height:44px;border:3px solid var(--ink);border-radius:10px;background:#fff;font-weight:700;font-size:13px}
+.mark[aria-pressed=true]{background:var(--mint)}
+.name,.set{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;text-align:center}
+.name{font-size:13px;font-weight:700;line-height:15px;margin-top:3px}
+.set{font-size:13px;line-height:13px;color:#57576e}
+.price{font-size:16px;font-weight:700}
+.open .price{margin-top:auto;padding-top:4px;align-self:center}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
+.nums .box{padding:6px 4px}
+.verdict{border-radius:8px;padding:8px 10px;font-weight:700;background:#eceaf4}
+.go{min-height:50px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:700;font-size:16px;box-shadow:0 4px 0 #7d1f18}
+.sm{min-height:44px;min-width:52px;border:3px solid var(--ink);border-radius:10px;background:#fff;font-weight:700;padding:0 8px}
+.line{padding:5px 0;border-bottom:2px dashed #cfc9ae}
+.line span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--ink)}
+nav button{min-height:52px;border:0;border-radius:12px;background:transparent;color:#fff;font-weight:700}
+nav button[aria-current=page]{background:var(--gold);color:var(--ink)}
+#top{position:sticky;top:0;z-index:3;background:var(--sky);padding:8px 0;margin:-8px 0}
+#q{border-width:4px;flex:none}
+#stats{padding:2px 12px}
+#line{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;border:0;background:none;padding:0;font-size:13px;font-weight:700}
+#line b{font-size:16px;font-weight:700}
+#budgetBox{padding-bottom:8px}
+.booth{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;background:var(--gold);padding:6px 8px 6px 12px}
+.booth b{font-size:13px}.booth input{height:44px}
+#offline.done{background:none;border:0;padding:0}#offline.done button{display:none}
+#notice{display:none}
+[hidden]{display:none!important}
+.seg{display:flex;gap:4px;background:#23213a;border-radius:12px;padding:4px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;color:#fff;font:inherit;font-weight:700;font-size:16px}
+.seg button[aria-pressed="true"]{background:#fff;color:#23213a}
+.deal{display:flex;gap:10px;align-items:center;padding:8px}
+.deal .thumb{width:58px;flex:none;border:0;background:none;padding:0}
+.deal .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:400;line-height:1.35;overflow-wrap:anywhere}
+.deal .info .nm{font-size:16px;font-weight:700}
+.deal .info .sub{color:#5a5870}
+.deal .info .ask{margin-top:8px}
+.deal .info .ask b{font-size:16px;font-weight:700}
+.deal .info .save{color:#17663a;font-size:13px}
+.deal .info .save.over{color:#8a4b00}
+.deal .info .pl{display:flex;justify-content:space-between;gap:8px;padding:2px 6px;border-radius:6px}
+.deal .info .pl.first{margin-top:8px}
+.deal .info .pl b{font-size:16px}
+.deal .info .pl.you{background:var(--mint);font-weight:700}
+.paidbox{display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:700}
+.deal .side{flex:none;width:92px;display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center}
+.deal .side b{font-size:16px}
+.deal button.mark{margin:0;min-height:44px}
+.deal input{width:100%;min-width:0;text-align:center;font-weight:700;padding:6px}
+.tag{align-self:flex-start;border-radius:6px;padding:2px 6px;font-weight:700}
+.stop{display:flex;justify-content:space-between;font-weight:700;font-size:24px;padding:6px 4px 0}
+.deal.done{opacity:.6}
+/* picture as tall as the row: the height comes from the text, the width follows the card shape */
+.deal{align-items:stretch}
+.deal .info{justify-content:center}
+.deal .side{justify-content:center}
+.deal .thumb{width:72px;display:flex;align-items:center}
+.deal .thumb .art{width:100%}
+#run .deal .thumb{width:84px}
+
+/* ---- design system ----
+   colour jobs: yellow = selected or where you are, green = good price, orange = over market, navy = do something, red = over budget
+   one button: navy edge, 12px corners, hard shadow that presses down */
+h1{font-size:24px}h2{font-size:16px}
+.chip,.mark,.sm,.go{border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink);font-weight:700;background:#fff;color:var(--ink);margin-bottom:4px;transition:transform .05s,box-shadow .05s}
+.chip:active,.mark:active,.sm:active,.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.chip[aria-pressed=true],.mark[aria-pressed=true]{background:var(--gold)}
+.go,.mark.primary{background:var(--ink);color:#fff;box-shadow:0 4px 0 #7a79a0}
+.go:active,.mark.primary:active{box-shadow:0 1px 0 #7a79a0}
+.go{font-size:16px}
+.deal button.mark{margin:0 0 4px}
+.seg{background:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--gold);color:var(--ink)}
+.booth{background:var(--gold)}
+.deal .info .pl.you{background:none;border:2px solid var(--ink)}
+.deal{position:relative}
+.deal.done.pop{animation:settle 1.6s ease both;z-index:1}
+.fx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.got-it{background:var(--gold);border:4px solid var(--ink);border-radius:14px;box-shadow:0 5px 0 var(--ink);padding:8px 18px;font-size:24px;font-weight:700;animation:bounce 1.6s cubic-bezier(.3,1.6,.5,1) both}
+.fx i{position:absolute;font-style:normal;font-size:24px;color:var(--gold);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;animation:burst .9s ease-out both}
+@keyframes bounce{0%{transform:scale(.2) rotate(-12deg);opacity:0}25%{transform:scale(1) rotate(-4deg);opacity:1}80%{transform:scale(1) rotate(-4deg);opacity:1}100%{transform:scale(.9) translateY(-8px);opacity:0}}
+@keyframes burst{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.1) rotate(120deg);opacity:0}}
+@keyframes settle{0%,75%{opacity:1}100%{opacity:.6}}
+@media (prefers-reduced-motion:reduce){.fx i{display:none}.got-it,.deal.done.pop{animation:none}}
+.deal .info .pl.paidline{background:var(--gold);font-weight:700}
+.mt{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:2px}
+.bar{height:16px;border:3px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden}
+.bar div{height:100%;background:#1f7ae0;transition:width .5s}
+.meter.over .bar{background:var(--red)}
+#bars{padding-bottom:8px;gap:6px}
+.deal .info .save.great{align-self:flex-start;background:var(--mint);border-radius:6px;padding:2px 6px;font-weight:700}
+.key{font-size:13px;font-weight:700;text-align:center}
+.clear{align-self:flex-end;padding:0 14px}
+/* iPhone status bar: iOS 26 skips its top blur when a solid, fixed bar over 10px tall sits at the very top */
+#cap{position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 12px);background:var(--sky);z-index:5}
+main{padding-top:calc(env(safe-area-inset-top) + 14px)}
+#top{top:calc(env(safe-area-inset-top) + 4px)}
+#plan{position:sticky;top:calc(env(safe-area-inset-top) + 12px);z-index:2}
+.tabs{grid-template-columns:repeat(3,minmax(0,1fr)) 56px}
+.grid .card{position:relative}
+.heart{position:absolute;top:2px;right:2px;width:44px;height:44px;border:0;background:none;font-size:16px;line-height:1;padding:0;color:var(--ink);isolation:isolate}
+.heart::before{content:"";position:absolute;inset:7px;border:2px solid var(--ink);border-radius:50%;background:#fff;z-index:-1}
+.heart[aria-pressed=true]{color:#ff8fb1}
+.heart[aria-pressed=true]::before{background:var(--ink)}
+.mustbtn{align-self:flex-start;padding:0 12px;margin-top:4px}
+.sm.mustbtn[aria-pressed=true]{background:var(--ink);color:#ff8fb1}
+.musttag{font-size:13px;font-weight:700;color:#b0245a}
+.sug{grid-column:1/-1;display:flex;flex-direction:column;gap:4px}
+.sug:empty{display:none}
+.sug .sm{display:flex;gap:10px;align-items:center;text-align:left;box-shadow:none;margin:0}
+.sug b{min-width:64px}
+.sug span{font-weight:400}
+.saved{align-self:flex-start;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--mint);color:#17663a}
+.saved.over{background:#ffd9a0;color:#8a4b00}
+#backupAsk,#backupSay{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;font-size:13px}
+#backupAsk span{margin-right:auto;color:#5a5870}
+#backup button{border:0;background:none;padding:0;min-height:44px;font:inherit;font-weight:700;text-decoration:underline;color:var(--ink)}
+#backup{padding-bottom:4px}
+#qwrap{position:relative;display:flex}
+#q{flex:1;min-width:0;padding-right:52px}
+#q::-webkit-search-cancel-button{-webkit-appearance:none}
+#qclear{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;font-size:16px;font-weight:700;color:var(--ink);padding:0}
+#owned{align-self:center;border:0;background:none;min-height:44px;padding:0 12px;font:inherit;font-size:13px;font-weight:700;text-decoration:underline;color:var(--ink)}
+#owned[hidden]{display:none}
+.minebar{display:block;width:100%;border:0;background:none;padding:4px 0;font:inherit;color:inherit;text-align:left;border-radius:8px}
+.minebar[aria-pressed=true]{background:var(--gold);padding:4px 6px}
+#mine{justify-content:space-between;align-items:center;scroll-margin-top:150px}
+#mine[hidden]{display:none}
+#mine .sm{padding:0 10px;flex:none;white-space:nowrap}
+#mine b{min-width:0}
+#line{min-height:48px}
+#line b{font-size:16px;font-weight:700}
+#edit{flex:none;display:flex;align-items:center;height:32px;padding:0 12px;border:2px solid #b9b7c9;border-radius:16px;font-size:13px;font-weight:700;color:var(--ink)}
+#line:active #edit{background:#eceaf4}
+.duo{display:flex;flex-direction:column;align-self:stretch!important;gap:2px;padding:4px 6px 0!important;font-size:15px}
+.duo span{display:flex;justify-content:space-between;align-items:baseline}.duo i{font-style:normal;font-size:12px;font-weight:700;opacity:.65}
+#flipcard{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.linkrow{display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap}
+.tapfor{min-width:0;min-height:0;margin:0;padding:0;border:0;box-shadow:none;background:none;color:#22223b;font-family:inherit;font-size:12px;line-height:16px;font-weight:600;opacity:.7;cursor:pointer}
+#check .box.isjp{background:#e8f3ff}
+#check .box.row{position:relative}#check .box.row h1{padding-right:44px}
+#check .mustbtn{position:absolute;top:10px;right:10px;width:34px;height:34px;min-width:0;min-height:0;padding:0;margin:0;border-width:2px;border-radius:50%;box-shadow:none;display:flex;align-items:center;justify-content:center;line-height:0}
+</style>
+</head>
+<body>
+<div style="position:fixed;z-index:99;right:8px;bottom:84px;background:#22223b;color:#fff;font:700 12px sans-serif;padding:4px 10px;border-radius:99px;pointer-events:none">TEST COPY</div>
+<div id="cap" aria-hidden="true"></div>
+<main>
+  <div class="box small" id="notice">Card pictures are blocked inside Claude. They load in the web version.</div>
+
+  <section id="home" class="col">
+    <div class="col" id="top"><div id="homeBooth"></div>
+      <div id="qwrap"><input id="q" type="search" aria-label="Find a card" placeholder="Find a card by name or number"><button id="qclear" type="button" aria-label="Clear search" hidden>✕</button></div></div>
+    <div class="box col" id="stats">
+      <button id="line" aria-expanded="false"><b id="left"></b><span id="edit">Set budget</span></button>
+      <div id="bars" class="col"></div>
+      <label id="budgetBox" hidden>MY BUDGET<input id="budget" inputmode="decimal" placeholder="$"></label>
+      <div id="backup" hidden>
+        <div id="backupAsk"><span>Your data</span><button id="doBackup" type="button">Back up</button><button id="doRestore" type="button">Restore</button></div>
+        <div id="backupSay" role="status"></div>
+        <input id="restoreFile" type="file" accept=".json,application/json,text/plain" hidden>
+      </div>
+    </div>
+    <div class="tabs" id="homeTabs"></div>
+    <div class="box row" id="mine" role="status" hidden></div>
+    <div class="grid" id="grid"></div>
+    <button id="owned" type="button" hidden></button>
+    <div class="box col" id="offline" hidden><button class="sm" id="offlineBtn">Save for offline</button><div class="small" id="offlineNote" aria-live="polite"></div></div>
+  </section>
+
+  <section id="check" class="col" hidden></section>
+
+  <section id="deals" class="col" hidden>
+    <div class="seg" id="modeTabs"></div>
+    <div class="box col" id="plan" aria-live="polite"></div>
+    <div class="tabs" id="dealTabs"></div>
+    <div class="col" id="dealGrid"></div>
+    <div class="col" id="run"></div>
+  </section>
+</main>
+<nav aria-label="Main"><button data-v="home">Home</button><button data-v="check">Price check</button><button data-v="deals">Shop</button></nav>
+<datalist id="booths"></datalist>
+<script>
+// Each line: group|dex number|name|set|picture path|Collectr price|eBay last sold|note|already owned
+const DATA=`
+A|181|Ampharos|Chilling Reign #49|swsh/swsh6/49|1|1.43
+A|181|Ampharos|Evolving Skies #56|swsh/swsh7/56|1|1.82
+A|181|Ampharos|Darkness Ablaze #57|swsh/swsh3/57|1|0.99
+A|181|Team Rocket’s Ampharos|Destined Rivals #74|sv/sv10/074|1|1.43||1
+A|181|Ampharos V|Vivid Voltage #49|swsh/swsh4/49|1|2.69
+A|181|Ampharos|Steam Siege #40|xy/xy11/40|2|4.09
+A|181|Ampharos|Lost Thunder #78|sm/sm8/78|3|7.32
+A|181|Ampharos|Call of Legends #23|col/col1/23|4|3.59
+A|181|Ampharos ex|SV promo #16|sv/svp/016|5|3.67|eBay sales are few or vary a lot, so the offer uses Collectr: check condition before offering
+A|181|Ampharos|Dragons Exalted #40|bw/bw6/40|11|14.42|eBay sales are few or vary a lot, so the offer uses Collectr: check condition before offering
+A|181|Ampharos V|Vivid Voltage #171|swsh/swsh4/171|11|11
+A|181|Ampharos EX|Ancient Origins #27|xy/xy7/27|13|11.51
+A|181|Ampharos GX|Team Up #43|sm/sm9/43|13|13.36
+A|181|Ampharos|HeartGold SoulSilver #14|hgss/hgss1/14|15|8.89
+A|181|Ampharos|Mega Evolution promo #75|me/mep/075|17|25.92
+A|181|Ampharos|SV promo #109|sv/svp/109||5.75
+A|181|M Ampharos EX|Ancient Origins #28|xy/xy7/28|28|18.66
+A|181|Ampharos|POP Series 7 #1|pop/pop7/1|35|15.26|eBay sales are few or vary a lot, so the offer uses Collectr: check condition before offering
+A|181|Ampharos|Expedition #34|ecard/ecard1/34|49|41.05
+A|181|Ampharos GX|Team Up #163|sm/sm9/163|50|50
+A|181|Ampharos|Aquapolis #1|ecard/ecard2/1|51|41.92
+A|181|Ampharos|BW promo BW67|bw/bwp/BW67|83|50.44|eBay sales are few or vary a lot, so the offer uses Collectr: check condition before offering
+A|181|Ampharos GX|Team Up #185|sm/sm9/185|91|86.45
+A|181|Ampharos δ|Dragon Frontiers #1|ex/ex15/1|106|64.85|eBay sales are few or vary a lot, so the offer uses Collectr: check condition before offering
+A|181|M Ampharos EX|Ancient Origins #88|xy/xy7/88|119|57
+A|181|Ampharos EX|Ancient Origins #87|xy/xy7/87|123|43
+A|181|Ampharos Prime|HeartGold SoulSilver #105|hgss/hgss1/105|144|73.49|eBay sales are few or vary a lot, so the offer uses Collectr: check condition before offering
+A|181|Dark Ampharos|Team Rocket Returns #2|ex/ex7/2|193|97.77|eBay sales are few or vary a lot, so the offer uses Collectr: check condition before offering
+A|181|Dark Ampharos|Neo Destiny #1|neo/neo4/1|222|129.68|eBay sales are few or vary a lot, so the offer uses Collectr: check condition before offering
+A|181|Ampharos|Expedition #2|ecard/ecard1/2|250|172.91|eBay sales are few or vary a lot, so the offer uses Collectr: check condition before offering
+A|181|Ampharos ex|EX Dragon #89|ex/ex3/89|462|244.97|eBay sales are few or vary a lot, so the offer uses Collectr: check condition before offering
+A|181|Ampharos|Aquapolis #H1|ecard/ecard2/H1|571|304.11|eBay sales are few or vary a lot, so the offer uses Collectr: check condition before offering
+A|181|Ampharos|Platinum #1|pl/pl1/1|52|57.64|eBay sales are few or vary a lot, so the offer uses Collectr: check condition before offering
+A|181|Ampharos|Neo Genesis #1|neo/neo1/1|65|38.06|eBay sales are few or vary a lot, so the offer uses Collectr: check condition before offering|1
+A|181|Ampharos|Secret Wonders #1|dp/dp3/1|86|32.76|eBay sales are few or vary a lot, so the offer uses Collectr: check condition before offering
+A|181|Ampharos|Neo Revelation #1|neo/neo3/1|115|72.84|1st Edition copies cost more, about $314.. eBay sales are few or vary a lot, so the offer uses Collectr: check condition before offering
+A|181|Ampharos|Unseen Forces #1|ex/ex10/1|173|36.74|eBay sales are few or vary a lot, so the offer uses Collectr: check condition before offering
+K|1|Bulbasaur|151 #166|sv/sv03.5/166|82|76
+K|2|Ivysaur|151 #167|sv/sv03.5/167|60|53
+K|4|Charmander|151 #168|sv/sv03.5/168|123|114
+K|5|Charmeleon|151 #169|sv/sv03.5/169|77|73
+K|7|Squirtle|151 #170|sv/sv03.5/170|117|107
+K|8|Wartortle|151 #171|sv/sv03.5/171|72|66
+K|10|Caterpie|151 #172|sv/sv03.5/172|23|24|
+K|25|Pikachu|151 #173|sv/sv03.5/173|74|84
+K|34|Nidoking|151 #174|sv/sv03.5/174|23|23
+K|54|Psyduck|151 #175|sv/sv03.5/175|77|76
+K|61|Poliwhirl|151 #176|sv/sv03.5/176|51|50
+K|67|Machoke|151 #177|sv/sv03.5/177|24|26
+K|114|Tangela|151 #178|sv/sv03.5/178|19|17
+K|122|Mr. Mime|151 #179|sv/sv03.5/179|19|19|
+K|138|Omanyte|151 #180|sv/sv03.5/180|17|19
+K|148|Dragonair|151 #181|sv/sv03.5/181|51|47
+K|3|Venusaur ex|151 #198|sv/sv03.5/198|127|122
+K|6|Charizard ex|151 #199|sv/sv03.5/199|436|415
+K|9|Blastoise ex|151 #200|sv/sv03.5/200|150|150
+K|65|Alakazam ex|151 #201|sv/sv03.5/201|77|79|
+M|93|Haunter|ME promo #27|me/mep/027|56.77|68.83
+M|132|Ditto|ME promo #106|me/mep/106|19.82|21.64
+M|82|Magneton|SV promo #159|sv/svp/159|8.87|12.91
+M|30|Nidorina|ME promo #101|me/mep/101|2.05|5.95
+M|4|Charmander|SV promo #44|sv/svp/044|74.83|78.18
+K|143|Snorlax|SV promo #51|sv/svp/051|26.26|33.02
+K|145|Zapdos ex|151 #202|sv/sv03.5/202|104|107|
+M|16|Pidgey|Obsidian Flames|sv/sv03/207|17|17.28
+M|17|Pidgeotto|Obsidian Flames|sv/sv03/208|16|17.29
+M|18|Pidgeot ex|Obsidian Flames|sv/sv03/225|25|25.94
+M|20|Raticate|Perfect Order|me/me03/099|2|2.45
+M|20|Team Rocket’s Raticate|Destined Rivals|sv/sv10/202|5|6.2
+M|21|Spearow|Mega Evolution|me/me01/151|5|5.75||1
+M|24|Arbok|Temporal Forces|sv/sv05/176|31|30.25
+M|26|Raichu|Paldea Evolved|sv/sv02/211|119|105
+M|35|Clefairy|Perfect Order|me/me03/094|20|20.16
+M|35|Lillie’s Clefairy ex|Journey Together|sv/sv09/184|112|112.4
+M|35|Lillie’s Clefairy ex|Ascended Heroes|me/me02.5/280|131|144.1
+M|36|Mega Clefable ex|Perfect Order|me/me03/119|49|48.99
+M|37|Vulpix|Mega Evolution|me/me01/138|22|24.48
+M|38|Ninetales|Obsidian Flames|sv/sv03/199|47|46.11
+M|40|Wigglytuff|Phantasmal Flames|me/me02/105|7|7.32
+M|44|Gloom|Obsidian Flames|sv/sv03/198|28|28.81
+M|51|Alolan Dugtrio|Surging Sparks|sv/sv08/208|10|12.99
+M|51|Team Rocket’s Dugtrio|Ascended Heroes|me/me02.5/239|6|7.21
+M|52|Meowth|Phantasmal Flames|me/me02/106|19|21.28
+M|52|Meowth|30th Celebration|me/30th/144|5|7.26||1
+M|52|Team Rocket’s Meowth|Destined Rivals|sv/sv10/203|24|25.04
+M|52|Alolan Meowth|30th Celebration|me/30th/139|4|4.31||1
+M|52|Galarian Meowth|30th Celebration|me/30th/141|4|4.32||1
+M|52|Meowth ex|Perfect Order|me/me03/121|110|110.96
+M|53|Persian|Shrouded Fable|sv/sv06.5/078|91|86
+M|58|Growlithe|Delta Reign|me/me06/106|17|18.73
+M|58|Hisuian Growlithe|Twilight Masquerade|sv/sv06/181|36|33.13
+M|78|Rapidash|Destined Rivals|sv/sv10/189|9|10.07
+M|79|Slowpoke|Scarlet & Violet|sv/sv01/204|59|50
+M|80|Slowbro|Pitch Black|me/me05/090|6|6.47
+M|87|Dewgong|Phantasmal Flames|me/me02/097|5|6.48||1
+M|92|Gastly|Temporal Forces|sv/sv05/177|111|99
+M|94|Gengar|30th Celebration|me/30th/154|65|71.98||1
+M|94|Mega Gengar ex|Ascended Heroes|me/me02.5/284|908|864.6
+M|96|Drowzee|Scarlet & Violet|sv/sv01/210|63|70
+M|102|Exeggcute|Surging Sparks|sv/sv08/192|8|11||1
+M|103|Exeggutor|Mega Evolution|me/me01/135|5|6.47
+M|103|Alolan Exeggutor|30th Celebration|me/30th/129|1|1.77||1
+M|103|Alolan Exeggutor ex|Surging Sparks|sv/sv08/242|29|36.3
+M|108|Lickitung|Temporal Forces|sv/sv05/180|40|28.82||1
+M|110|Team Rocket’s Weezing|Destined Rivals|sv/sv10/199|7|9.99
+M|113|Chansey|Twilight Masquerade|sv/sv06/187|61|48|Other recent sales were $72–76, so up to about $65 is fair.
+M|115|Kangaskhan|Destined Rivals|sv/sv10/204|10|11.51
+M|115|Mega Kangaskhan ex|Mega Evolution|me/me01/182|94|73.49
+M|116|Horsea|Shrouded Fable|sv/sv06.5/067|55|57
+M|118|Goldeen|Pitch Black|me/me05/087|5|5.75
+M|121|Mega Starmie ex|Perfect Order|me/me03/118|42|48.6
+M|127|Pinsir|Twilight Masquerade|sv/sv06/168|17|21.1
+M|128|Tauros|Chaos Rising|me/me04/096|2|3.29
+M|128|Paldean Tauros|Paldea Evolved|sv/sv02/218|21|21.6
+M|129|Magikarp|Paldea Evolved|sv/sv02/203|422|331|Check for a gold border and Pikachu stamp. That reprint is only about $85.
+M|131|Lapras|30th Celebration|me/30th/131|4|5
+M|131|Misty’s Lapras|Destined Rivals|sv/sv10/194|27|31.18
+M|133|Eevee|Twilight Masquerade|sv/sv06/188|114|103.75
+M|133|Eevee|Delta Reign|me/me06/114|26|28.82
+M|133|Eevee ex|Prismatic Evolutions|sv/sv08.5/167|203|208.93
+M|134|Vaporeon ex|Prismatic Evolutions|sv/sv08.5/149|263|256
+M|135|Jolteon ex|Prismatic Evolutions|sv/sv08.5/153|187|303|The $303 sale looks like a one-off. Others were $165–226.
+M|136|Flareon ex|Prismatic Evolutions|sv/sv08.5/146|213|220
+M|144|Articuno|Journey Together|sv/sv09/161|19|23.06
+M|144|Articuno|30th Celebration|me/30th/132|3|3.6||1
+M|146|Moltres|30th Celebration|me/30th/130|4|4.02||1
+M|146|Team Rocket’s Moltres ex|Destined Rivals|sv/sv10/229|101|60.52|eBay sales are few or vary a lot, so the offer uses Collectr: check condition before offering
+M|149|Mega Dragonite ex|Ascended Heroes|me/me02.5/290|506|510
+M|150|Mewtwo|30th Celebration|me/30th/151|43|47.55||1
+M|150|Team Rocket’s Mewtwo ex|Destined Rivals|sv/sv10/231|453|504.34
+M|150|Team Rocket’s Mewtwo ex|Ascended Heroes|me/me02.5/281|258|259.37
+M|151|Mew ex|Paldean Fates|sv/sv04.5/232|1055|1008.7
+M|151|Mew|30th Celebration|me/30th/152|83|93.67||1
+X|1|Bulbasaur|Mega Evolution|me/me01/133|26|22.34
+X|1|Bulbasaur|Stellar Crown|sv/sv07/143|115|103.74
+X|2|Ivysaur|Mega Evolution|me/me01/134|22|22.67
+X|3|Mega Venusaur ex|Mega Evolution|me/me01/177|151|153.09
+X|6|Charizard ex|Obsidian Flames|sv/sv03/223|132|135.45
+X|6|Charizard ex|Paldean Fates|sv/sv04.5/234|327|324.23
+X|6|Mega Charizard X ex|Phantasmal Flames|me/me02/125|723|1114.61|eBay sales are few or vary a lot, so the offer uses Collectr: check condition before offering
+X|7|Squirtle|Stellar Crown|sv/sv07/148|130|129.69
+X|25|Pikachu ex|Surging Sparks|sv/sv08/238|294|302.6
+X|25|Pikachu ex|Ascended Heroes #276|me/me02.5/276|786|864.6
+X|25|Pikachu ex|Ascended Heroes #277|me/me02.5/277|274|288.2
+X|25|Pikachu|30th Celebration #149|me/30th/149|45|46.83||1
+X|25|Pikachu|30th Celebration #150|me/30th/150|53|49.71||1
+X|34|Team Rocket’s Nidoking ex|Destined Rivals|sv/sv10/233|96|93.65
+X|54|Psyduck|Ascended Heroes|me/me02.5/226|58|64.49
+X|54|Misty’s Psyduck|Destined Rivals|sv/sv10/193|60|65.78
+X|114|Erika’s Tangela|Ascended Heroes|me/me02.5/218|14|18.67
+X|145|Zapdos|30th Celebration|me/30th/133|3|3.24||1`;
+const cards=DATA.trim().split('\n').map(l=>{const [g,d,name,set,p,m,e,note,got]=l.split('|');const c={g,d:+d,name,set,p,m:m?+m:null,e:e?+e:null,note:note||'',owned:!!got,no:p.split('/').pop()};c.id=p.replace(/[^a-z0-9]/gi,'-');if(!/#/.test(set)&&!set.endsWith(c.no))c.set+=' #'+c.no;return c});
+// Lower of the two prices. Exceptions: cards with shaky eBay sales use Collectr; Chansey has a manual price
+cards.forEach(c=>c.base=c.d===113&&c.g==='M'?65:/check condition before offering/.test(c.note||'')&&c.m!=null?c.m:(c.m!=null&&c.e!=null?Math.min(c.m,c.e):c.m??c.e));
+// Japanese printings with the same art: English picture path|TCGplayer id|Collectr US$|set|eBay sold (CAD)
+const JPDATA=`sv/sv03.5/166|566511|16.96|151 #166|
+sv/sv03.5/167|566512|10.22|151 #167|
+sv/sv03.5/168|566513|22.11|151 #168|34.6
+sv/sv03.5/169|566514|14.14|151 #169|
+sv/sv03.5/170|566515|17.83|151 #170|
+sv/sv03.5/171|566516|11.66|151 #171|
+sv/sv03.5/172|566517|5.06|151 #172|
+sv/sv03.5/173|566518|19.42|151 #173|
+sv/sv03.5/174|566519|8.16|151 #174|
+sv/sv03.5/175|566520|17.37|151 #175|
+sv/sv03.5/176|566521|11.74|151 #176|
+sv/sv03.5/177|566522|6.17|151 #177|
+sv/sv03.5/178|566523|5.33|151 #178|
+sv/sv03.5/179|566524|3.22|151 #179|
+sv/sv03.5/180|566525|5.00|151 #180|
+sv/sv03.5/181|566526|10.72|151 #182|
+sv/sv03.5/198|566543|109.93|151 #200|
+sv/sv03.5/199|566544|307.41|151 #201|
+sv/sv03.5/200|566545|101.02|151 #202|
+sv/sv03.5/201|566546|36.22|151 #203|
+sv/sv03.5/202|566547|55.71|151 #204|
+sv/sv03/207|567072|4.27|Ruler of the Black Flame #118|
+sv/sv03/208|567073|3.98|Ruler of the Black Flame #119|
+me/me03/099|674411|1.16|Nihil Zero #92|
+sv/sv10/202|629049|2.05|Glory of Team Rocket #108|
+sv/sv05/176|568413|5.88|Wild Force #79|
+sv/sv02/211|565936|18.36|Clay Burst #74|
+me/me03/094|674405|6.80|Nihil Zero #86|
+sv/sv09/184|615002|79.95|Battle Partners #126|
+me/me03/119|674431|18.60|Nihil Zero #112|
+me/me01/138|647176|3.79|Mega Brave #67|
+sv/sv03/199|567064|14.24|Ruler of the Black Flame #110|
+me/me02/105|655870|2.55|Inferno X #91|
+sv/sv03/198|567063|7.10|Ruler of the Black Flame #109|
+sv/sv08/208|587723|3.74|Super Electric Breaker #116|
+me/me02.5/239|665877|1.46|MEGA Dream ex #206|
+sv/sv10/203|629050|10.31|Glory of Team Rocket #109|
+me/me03/121|674433|50.76|Nihil Zero #114|
+sv/sv06.5/078|566326|10.10|Night Wanderer #75|
+me/me06/106|709231|3.63|Storm Emeralda #78|
+sv/sv06/181|566130|6.83|Crimson Haze #75|
+sv/sv10/189|623317|3.93|Heat Wave Arena #69|
+sv/sv01/204|568308|16.91|Violet ex #82|
+me/me05/090|695014|2.86|Abyss Eye #87|
+sv/sv05/177|568414|25.37|Wild Force #80|41.8
+me/me02.5/284|665911|223.42|MEGA Dream ex #240|
+sv/sv01/210|568312|13.70|Violet ex #86|
+me/me01/135|647175|1.49|Mega Brave #66|
+sv/sv10/199|629046|3.23|Glory of Team Rocket #105|
+sv/sv06/187|568103|16.82|Mask of Change #113|22.4
+sv/sv10/204|629051|4.66|Glory of Team Rocket #110|
+me/me01/182|647240|18.53|Mega Symphonia #89|
+sv/sv06.5/067|566318|6.05|Night Wanderer #67|9.8
+me/me05/087|695065|2.00|Abyss Eye #84|
+me/me03/118|674430|12.90|Nihil Zero #111|
+sv/sv06/168|566122|3.29|Crimson Haze #67|
+me/me04/096|683745|1.52|Ninja Spinner #94|
+sv/sv02/218|568207|4.84|Triplet Beat #84|
+sv/sv02/203|568203|77.40|Triplet Beat #80|
+me/30th/131|716908|2.50|30th Celebration #106|
+sv/sv10/194|623320|14.22|Heat Wave Arena #72|
+sv/sv06/188|566133|24.04|Crimson Haze #78|
+sv/sv09/161|614978|5.98|Battle Partners #102|
+sv/sv10/229|629065|81.65|Glory of Team Rocket #124|
+me/me02.5/290|665917|132.10|MEGA Dream ex #246|
+sv/sv10/231|629066|341.52|Glory of Team Rocket #125|
+me/me02.5/281|665908|63.63|MEGA Dream ex #237|
+sv/sv04.5/232|567746|393.71|Shiny Treasure ex #347|
+me/me01/133|647173|5.36|Mega Brave #64|
+me/me01/134|647174|3.45|Mega Brave #65|
+me/me01/177|647196|33.64|Mega Brave #87|
+sv/sv03/223|567088|152.12|Ruler of the Black Flame #134|
+sv/sv04.5/234|567748|170.78|Shiny Treasure ex #349|
+me/me02/125|655886|562.83|Inferno X #110|
+sv/sv08/238|587699|207.90|Super Electric Breaker #132|
+me/me02.5/277|665905|115.29|MEGA Dream ex #234|
+sv/sv10/233|629067|74.56|Glory of Team Rocket #126|
+me/me02.5/226|665870|9.44|MEGA Dream ex #199|
+sv/sv10/193|623319|24.10|Heat Wave Arena #71|
+me/30th/133|716910|2.43|30th Celebration #108|`.trim().split('\n').map(l=>l.split('|'));
+const twins=JPDATA.map(([p,jid,usd,label,ebay])=>{const en=cards.find(c=>c.p===p);if(!en)return;const m=Math.round(usd*1.4405*100)/100,e=ebay?+ebay:null;
+  const t={...en,id:'jp-'+en.id,p:'jp/'+en.id,set:'JP · '+label,m,e,base:e==null?m:Math.min(m,e),note:'',owned:false,jp:+jid,en:en.id};en.twin=t.id;t.twin=en.id;return t}).filter(Boolean);
+const all=cards.concat(twins),byId=new Map(all.map(c=>[c.id,c]));
+
+/* Saved on this phone. Inside Claude it also syncs to your private database. */
+let store={};try{store=JSON.parse(localStorage.getItem('cardhunt-preview')||'{}')||{}}catch(e){}
+let col=null,view='home',current=null,filter='All',dealFilter='All',message='',blocked=false;
+const keep=()=>{try{localStorage.setItem('cardhunt-preview',JSON.stringify(store))}catch(e){}};
+function save(key,patch){store[key]={...store[key],...patch,t:Date.now()};keep();if(col)col.doc(key).set(store[key]).catch(()=>{})}
+
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
+// tiles are small: cents under $10, whole dollars from $10 up
+const tilePrice=v=>v!=null&&v<10?'$'+v.toFixed(2):money(v==null?v:Math.round(v));
+const money=v=>v==null?'–':(v<0?'-$':'$')+Math.abs(v).toLocaleString('en-CA',{minimumFractionDigits:Number.isInteger(Math.round(v*100)/100)?0:2,maximumFractionDigits:2});
+const own=c=>store[c.id]&&'got'in store[c.id]?store[c.id].got:c.owned;
+const has=c=>own(c)||!!c.twin&&own(byId.get(c.twin));
+const disown=c=>[c,byId.get(c.twin)].forEach(x=>x&&own(x)&&save(x.id,{got:false,paid:0,from:''}));
+const offers=c=>[...(store[c.id]?.offers||[])].sort((a,b)=>a.price-b.price);
+const happy=c=>{const all=[c.base,...offers(c).map(o=>o.price)].filter(v=>v!=null);return all.length?Math.min(...all):null};
+const opening=c=>{const h=happy(c);return h==null||h<10?null:Math.min(Math.round(h*.9/5)*5,Math.floor(h))};
+const must=c=>!!store[c.en||c.id]?.must;
+const inFilter=(c,f)=>f==='All'||f==='♥'&&must(c)||f!=='♥'&&(f==='Ampharos'?c.g==='A':c.g!=='A'&&c.d<=151);
+const spent=()=>all.reduce((s,c)=>s+(own(c)&&store[c.id]?.paid||0),0);
+const budget=()=>store.budget?.value||0;
+
+// TCGplayer pictures for the few cards the main picture source doesn't have
+// TCGplayer product number for each English card, so the link opens the exact card
+const TCGID={"swsh/swsh6/49":241706,"swsh/swsh7/56":246898,"swsh/swsh3/57":219403,"sv/sv10/074":632884,"swsh/swsh4/49":226441,"xy/xy11/40":121129,"sm/sm8/78":178887,"col/col1/23":83546,"bw/bw6/40":83547,"swsh/swsh4/171":226443,"xy/xy7/27":101448,"sm/sm9/43":183816,"hgss/hgss1/14":83544,"me/mep/075":694681,"sv/svp/109":556879,"xy/xy7/28":101449,"pop/pop7/1":83542,"ecard/ecard1/34":83539,"sm/sm9/163":183817,"ecard/ecard2/1":83536,"sm/sm9/185":183818,"ex/ex15/1":83549,"xy/xy7/88":101510,"xy/xy7/87":101509,"hgss/hgss1/105":83545,"ex/ex7/2":84562,"neo/neo4/1":84561,"ecard/ecard1/2":83538,"ex/ex3/89":83550,"ecard/ecard2/H1":83537,"pl/pl1/1":83543,"neo/neo1/1":83534,"dp/dp3/1":83541,"neo/neo3/1":83535,"ex/ex10/1":83540,"sv/sv03.5/166":516997,"sv/sv03.5/167":516998,"sv/sv03.5/168":502556,"sv/sv03.5/169":517018,"sv/sv03.5/170":502549,"sv/sv03.5/171":517038,"sv/sv03.5/172":517016,"sv/sv03.5/173":513721,"sv/sv03.5/174":517029,"sv/sv03.5/175":517035,"sv/sv03.5/176":517034,"sv/sv03.5/177":517025,"sv/sv03.5/178":517036,"sv/sv03.5/179":517028,"sv/sv03.5/180":517031,"sv/sv03.5/181":517020,"sv/sv03.5/198":517044,"sv/sv03.5/199":517045,"sv/sv03.5/200":517046,"sv/sv03.5/201":517047,"me/mep/027":659232,"me/mep/106":713287,"sv/svp/159":594386,"me/mep/101":713260,"sv/svp/044":512035,"sv/svp/051":517175,"sv/sv03.5/202":517048,"sv/sv03/207":509955,"sv/sv03/208":509956,"sv/sv03/225":509983,"me/me03/099":684439,"sv/sv10/202":633002,"me/me01/151":654490,"sv/sv05/176":542897,"sv/sv02/211":497614,"me/me03/094":684415,"sv/sv09/184":623611,"me/me02.5/280":676092,"me/me03/119":684385,"me/me01/138":654477,"sv/sv03/199":509945,"me/me02/105":662240,"sv/sv03/198":509944,"sv/sv08/208":589857,"me/me02.5/239":676051,"me/me02/106":662195,"me/30th/144":714358,"sv/sv10/203":633003,"me/30th/139":714360,"me/30th/141":716226,"me/me03/121":684342,"sv/sv06.5/078":560389,"me/me06/106":726559,"sv/sv06/181":550225,"sv/sv10/189":632989,"sv/sv01/204":490064,"me/me05/090":704847,"me/me02/097":662152,"sv/sv05/177":542898,"me/30th/154":717610,"me/me02.5/284":676096,"sv/sv01/210":490070,"sv/sv08/192":589941,"me/me01/135":654474,"me/30th/129":716218,"sv/sv08/242":589860,"sv/sv05/180":542901,"sv/sv10/199":632999,"sv/sv06/187":550231,"sv/sv10/204":633004,"me/me01/182":654521,"sv/sv06.5/067":560378,"me/me05/087":704844,"me/me03/118":684362,"sv/sv06/168":550212,"me/me04/096":693553,"sv/sv02/218":497621,"sv/sv02/203":497606,"me/30th/131":696683,"sv/sv10/194":632994,"sv/sv06/188":550232,"me/me06/114":726565,"sv/sv08.5/167":610522,"sv/sv08.5/149":610504,"sv/sv08.5/153":610508,"sv/sv08.5/146":610501,"sv/sv09/161":623588,"me/30th/132":716220,"me/30th/130":716219,"sv/sv10/229":633029,"me/me02.5/290":676102,"me/30th/151":717603,"sv/sv10/231":633031,"me/me02.5/281":676093,"sv/sv04.5/232":534919,"me/30th/152":717605,"me/me01/133":654472,"sv/sv07/143":567418,"me/me01/134":654473,"me/me01/177":654516,"sv/sv03/223":509980,"sv/sv04.5/234":535090,"me/me02/125":662184,"sv/sv07/148":567429,"sv/sv08/238":590027,"me/me02.5/276":676088,"me/me02.5/277":676089,"me/30th/149":712953,"me/30th/150":712954,"sv/sv10/233":633033,"me/me02.5/226":676038,"sv/sv10/193":632993,"me/me02.5/218":676030,"me/30th/133":716221};
+const SPARE={'sv/sv10/074':632884,'me/mep/075':694681,'ecard/ecard2/H1':83537,'sv/svp/051':517175,'me/mep/027':659232,'me/mep/106':713287,'sv/svp/159':594386,'me/mep/101':713260,'sv/svp/044':512035};
+twins.forEach(t=>SPARE[t.p]=t.jp);
+function art(c){
+  const a=el('div','art'+(c.g==='A'?'':' k'),c.g==='A'?'#'+c.no:'No. '+String(c.d).padStart(3,'0'));
+  if(!blocked){const i=new Image();i.loading='lazy';i.alt='';const spare=SPARE[c.p];let tried=false;i.onerror=()=>{if(spare&&!tried){tried=true;i.src=`https://tcgplayer-cdn.tcgplayer.com/product/${spare}_in_1000x1000.jpg`}else i.remove()};if(c.jp){tried=true;i.src=`https://tcgplayer-cdn.tcgplayer.com/product/${c.jp}_in_1000x1000.jpg`}else i.src=`https://assets.tcgdex.net/en/${c.p}/low.webp`;a.append(i)}
+  return a;
+}
+document.addEventListener('securitypolicyviolation',e=>{if(e.blockedURI.includes('tcgdex')){blocked=true;$('notice').style.display='block';document.querySelectorAll('.art img').forEach(i=>i.remove())}});
+
+function chips(box,cur,pick){box.replaceChildren(...['All','Ampharos','151','♥'].map(l=>{const b=el('button','chip',l);if(l==='♥')b.setAttribute('aria-label','Must-haves');b.setAttribute('aria-pressed',l===cur);b.onclick=()=>pick(l);return b}))}
+
+// a chunky health-bar: label and count on top, fill underneath
+function meter(label,value,max,note){
+  const m=el('div','meter'),top=el('div','mt'),bar=el('div','bar'),fill=el('div');
+  top.append(el('span',null,label),el('b',null,note??`${value}/${max}`));
+  fill.style.width=Math.max(0,Math.min(100,max?value/max*100:0))+'%';bar.setAttribute('aria-hidden','true');bar.append(fill);m.append(top,bar);return m;
+}
+function renderStats(){
+  const b=budget();
+  $('left').textContent=b?money(b-spent())+' left':'No budget yet';
+  $('edit').textContent=!$('budgetBox').hidden?'Done':b?'Edit budget':'Set budget';
+  $('left').style.color=b&&spent()>b?'var(--red)':'';
+  if(document.activeElement!==$('budget'))$('budget').value=b||'';
+  const amp=cards.filter(c=>c.g==='A'),kan=cards.filter(c=>c.g!=='A'&&c.d<=151),dex=new Set(kan.filter(has).map(c=>c.d));
+  $('bars').replaceChildren(mineBar('A',meter('Ampharos',amp.filter(has).length,amp.length)),mineBar('K',meter('Kanto 151',dex.size,151)));
+}
+// One tile: tap the card to check its price, tap the button to mark that you have it
+function heart(c,after){
+  const on=must(c),h=el('button','heart',on?'♥':'♡');h.type='button';h.setAttribute('aria-pressed',on);h.setAttribute('aria-label','Must-have: '+c.name+', '+c.set);
+  h.onclick=()=>{save(c.en||c.id,{must:!on});after()};return h;
+}
+function priceBlock(c){const t=byId.get(c.twin);if(!t)return el('span','price',tilePrice(c.base));const w=el('span','price duo');[['EN',c.base],['JP',t.base]].forEach(([l,v])=>{const r=el('span');r.append(el('i',null,l),el('b',null,tilePrice(v)));w.append(r)});return w}
+const heartSvg=on=>`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20C7 16.4 3.5 13.2 3.5 9.2C3.5 6.5 5.5 4.5 8 4.5C9.7 4.5 11.2 5.4 12 6.9C12.8 5.4 14.3 4.5 16 4.5C18.5 4.5 20.5 6.5 20.5 9.2C20.5 13.2 17 16.4 12 20Z" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
+let hinted=false;
+function flip(){const box=()=>document.querySelector('#flipcard'),swap=()=>{current=byId.get(current).twin;message='';render()},kb=!!document.activeElement?.matches(':focus-visible'),refocus=()=>kb&&box().querySelector('.tapfor').focus({preventScroll:true});
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){swap();refocus();return}
+  box().animate([{transform:'perspective(900px) rotateY(0) scale(1)'},{transform:'perspective(900px) rotateY(90deg) scale(.96)'}],{duration:190,easing:'ease-in'}).onfinish=()=>{swap();box().animate([{transform:'perspective(900px) rotateY(-90deg) scale(.96)'},{transform:'perspective(900px) rotateY(0) scale(1)'}],{duration:260,easing:'ease-out'});refocus()}}
+function tile(c){
+  const own=has(c),wrap=el('div','box card'+(own?' got':''));
+  const open=el('button','open');open.append(art(c),el('span','name',c.name),el('span','set',c.set),priceBlock(c));open.onclick=()=>go('check',c.id);
+  const mark=el('button','mark',own?'✓ Owned':'Mark owned');mark.setAttribute('aria-pressed',own);mark.setAttribute('aria-label',(own?'Owned: ':'Mark owned: ')+c.name+', '+c.set);
+  // swap just this tile, so the list doesn't jump while you're ticking cards off
+  mark.onclick=()=>{has(c)?disown(c):save(c.id,{got:true});const next=tile(c);wrap.replaceWith(next);renderStats();next.querySelector('.mark').focus({preventScroll:true})};
+  wrap.append(open,mark);
+  if(!own){const h=heart(c,()=>{const next=tile(c);filter==='♥'?renderHome():wrap.replaceWith(next);next.querySelector('.heart')?.focus({preventScroll:true})});wrap.append(h)}
+  return wrap;
+}
+let showOwned=false,mine=null;
+// each progress bar is a button that shows the cards you own for it
+const mineList=k=>cards.filter(c=>has(c)&&(k==='A'?c.g==='A':c.g!=='A'&&c.d<=151)).sort((a,b)=>a.d-b.d);
+function mineBar(k,m){
+  const b=el('button','minebar');b.type='button';b.setAttribute('aria-pressed',mine===k);
+  b.setAttribute('aria-label',(k==='A'?'Ampharos':'Kanto 151')+' cards you own, '+m.querySelector('b').textContent);m.querySelector('b').append(' ›');b.append(m);
+  b.onclick=()=>{mine=mine===k?null:k;$('q').value='';$('qclear').hidden=true;renderHome();if(mine)$('mine').scrollIntoView({block:'start'})};return b;
+}
+function renderHome(){
+  renderStats();
+  if(!document.activeElement?.classList.contains('here'))$('homeBooth').replaceChildren(boothBar());
+  chips($('homeTabs'),filter,f=>{filter=f;mine=null;renderHome()});
+  const q=$('q').value.trim().toLowerCase();
+  const list=cards.filter(c=>inFilter(c,filter)&&(!q||(c.name+' '+c.set).toLowerCase().includes(q)))
+    .sort((a,b)=>has(a)-has(b)||(b.g==='A')-(a.g==='A')||a.d-b.d);
+  const tucked=q?0:list.filter(has).length;
+  $('grid').replaceChildren(...list.filter(c=>q||showOwned||!has(c)).map(tile));
+  $('owned').hidden=!tucked||!!mine;
+  $('mine').hidden=!mine;
+  if(mine){
+    const l=mineList(mine),back=el('button','sm','Back to hunting');back.type='button';back.onclick=()=>{mine=null;renderHome();scrollTo(0,0)};
+    $('mine').replaceChildren(el('b',null,`You own ${l.length} ${mine==='A'?'Ampharos':'Kanto'} card${l.length===1?'':'s'}`+(mine==='K'?` (${new Set(l.map(c=>c.d)).size} Pokémon)`:'')),back);
+    $('grid').replaceChildren(...l.map(tile));
+    if(!l.length)$('grid').replaceChildren(el('div','box small','None yet. Tap Mark owned on a card to add it here.'));
+  }$('owned').textContent=showOwned?'Hide owned cards':`Show owned cards (${tucked})`;
+  if(!list.length&&filter==='♥')$('grid').replaceChildren(el('div','box small','Tap ♡ on a card to make it a must-have.'));
+}
+
+const boothNow=()=>store.booth?.value||'';
+// Vendor list for the show: name|booth numbers
+const VENDORS=`
+3 Way Collectables|154
+Adteame|125, 126
+Average Collector|191
+Bandle City Boyz|32A
+BC Sports Memorabilia|111, 112
+BCJ Cards|78
+Big Back Cards|84
+Big Daddy Cardboard|35, 35A
+Bluemiraj|9 to 12
+Canadian Trubbish|202B
+Card Kennel TCG|131
+Card Shiro|161
+Cardan's Collectibles|107, 108
+Cascadia Cardboard|114, 115
+Casehitter Collectibles|8A
+CBro Hobbies|145, 146
+Centre Court Collectables|165, 166
+Chatman Just A Guy|204
+Chillzard|123
+Chuggie TCG|159, 160
+Clvrdoodle|77
+Costco Wholesale|181, 182
+Covenant Collectibles|105, 106
+Curated Collectables|237 to 240
+DDE TCG|148 to 150
+Dream Cards|25 to 28
+Drop The Cards|5
+Duc Nguyen|229, 230
+EC Emporio|93 to 104
+Eric Hui|156
+EV Collectibles|151, 152
+Fiendz Collect|133 to 135, 139, 140
+Frothinbros|233
+Galaxy Collectables & Auctions|193, 194
+G&E Cards-Games & Collectibles|147
+Gencard TCG|36, 121, 122
+Glitter Grove TCG|21
+Grails of Eidos|17
+Grandline Grails|180
+Hehe XD|245
+Holo Hamster|178
+Hunchoslabs|83
+Hydes Maker Factory|127, 128
+Hypefindz TCG|8
+Impetus Collectibles|117 to 119
+Ink Collectibles|196
+IWantMudkip|183
+JCE Emporium|195
+Jem Mints|20
+JK.Collections|157, 158
+Jon.TCG|69 to 76
+Kaizen TCG|136 to 138
+KD Collectibles|169, 170
+Kraizeyy Collecting|129
+Laodengopcg|116
+Leaf Storm TCG|144
+Let's Collect Cards|1 to 4
+Level Up Card Co|90 to 92
+Lisa Express|13
+Lucky Collectors Corner|16
+Maison Dash Collects|234
+Maniac Cards & Collectibles|246, 247
+Mayze Collects|124
+Mega Eevee|142
+Meta Junction|9 to 12
+Mitsunyah|185
+Mr.Red TCG|29, 30
+My Elite Trainer Box|120A
+MyGoalFitness TCG|45 to 48, 51 to 60
+Namedbrian|202A
+Nevermiss TCG|207 to 209
+New Legacy Entertainment|213
+Night Market Collector|175, 176
+Nostalgia Cards & Collectables|241 to 244
+Obsidian Games|199 to 202
+Oz Fan|214
+Pacific Pulls|113
+PLCool Collections|186
+Pocket Change Collectibles|79, 80
+Pokemaniacs TCG|171
+Pokepost Collectibles|61, 62
+Pokesmart|192
+Pokeswirl|81, 82
+Pokewings YVR|184
+Pok'n and Pal'n|205, 206
+PP Up Collectibles|63, 64
+Ray.Pkmn.TCG|7
+Rayquaza Collected|190
+Rayverse TCG|49, 50
+RCF TCG|15
+Relazz Rips|87, 88
+Ribbonvault.Nova|89
+Ripreon|22
+Robbie Hockey|173, 174
+Royal Card Shop|172
+Screen Free Games|153
+Second Generation TCG|169, 170
+Secret Panda Vault|143
+Shaka Collectables|85, 86
+Shiny Cardboard Collector|18, 19
+Shiny Cardboard Company|236
+ShinyBanana|141
+Shoeys Cards|67, 68
+Silph Club|187 to 189
+Sleepy Cards|210
+SMC TCG|177
+Snowy Cards|155
+SNR Cards 21|216
+Soho Cards|248
+S&P TCG|120
+SparkVault.RM|179
+Spence's Hobby Stop|203
+Step Collectors|211, 212
+Superbest Toys and Games|197
+SuperPokeGuy|167, 168
+TCG Whiz|130
+Team Collectors|31, 32
+The 6 Vault TCG|6
+The Cardboard Plug|65, 66
+TM30 Collectibles|162
+Toaster Lab 3D & Collectibles|33, 34
+TopSeeker|132
+Turtle TCG|23, 24
+Turtles Sports Cards|109, 110
+Tyranitar Trading Co|215
+Ubiq Ube|4A
+Unfaded Nostalgia|163, 164
+Wally's|37 to 44, 40A, 41A
+What Collectable|14
+Zinger TCG|87, 88
+Zozo Kollects|198`.trim().split('\n').map(l=>{const [name,at]=l.split('|');
+  const nums=at.split(', ').flatMap(p=>{const [x,y]=p.split(' to ');return y?Array.from({length:y-x+1},(_,i)=>String(+x+i)):[x]});
+  return {name,at,nums,label:`${at} · ${name}`,key:name.toLowerCase().replace(/[^a-z0-9]/g,'')}});
+// a booth number matches from its start; anything else matches part of the vendor's name
+function findVendors(text){
+  const t=text.trim().toLowerCase(),k=t.replace(/[^a-z0-9]/g,'');if(!k||VENDORS.some(v=>v.label.toLowerCase()===t))return [];
+  if(/^\d+[a-z]?$/.test(k)){const exact=VENDORS.filter(v=>v.nums.some(n=>n.toLowerCase()===k));return exact.concat(VENDORS.filter(v=>!exact.includes(v)&&v.nums.some(n=>n.toLowerCase().startsWith(k))))}
+  return VENDORS.filter(v=>v.key.includes(k)).sort((a,b)=>b.key.startsWith(k)-a.key.startsWith(k));
+}
+function boothBar(){
+  const bar=el('div','box booth'),i=el('input','here'),list=el('div','sug');i.value=boothNow();i.placeholder='Booth number or vendor';i.setAttribute('aria-label',"You're at: booth number or vendor");i.autocomplete='off';
+  let closing;
+  const set=v=>{clearTimeout(closing);i.value=v;save('booth',{value:v});list.replaceChildren()};
+  i.oninput=()=>{save('booth',{value:i.value});list.replaceChildren(...findVendors(i.value).slice(0,4).map(v=>{
+    const b=el('button','sm');b.type='button';b.append(el('b',null,v.at),el('span',null,v.name));
+    b.onpointerdown=b.onmousedown=e=>e.preventDefault();b.onclick=()=>{set(v.label);i.blur()};return b}))};
+  i.onfocus=()=>{clearTimeout(closing);i.select()};
+  i.onkeydown=e=>{if(e.key==='Enter')i.blur()};
+  // a number that belongs to just one vendor fills in the name by itself
+  // iPhone can blur the box before the tap on a suggestion lands, so wait before closing the list
+  i.onblur=()=>{clearTimeout(closing);closing=setTimeout(()=>{const k=i.value.trim().toLowerCase(),m=VENDORS.filter(v=>v.nums.some(n=>n.toLowerCase()===k));if(m.length===1)set(m[0].label);else list.replaceChildren()},600)};
+  bar.append(el('b',null,"YOU'RE AT"),i,list);return bar;
+}
+function field(text,input){const l=el('label',null,text);l.append(input);return l}
+function renderCheck(){
+  const s=$('check'),c=byId.get(current);
+  if(!c){const box=el('div','box col');const b=el('button','go','Pick a card');b.onclick=()=>go('home');box.append(el('h2',null,'Which card are you checking?'),b);s.replaceChildren(box);return}
+  const head=el('div','box row'),pic=art(c);pic.style.width='92px';pic.style.flex='none';
+  const info=el('div','col');info.style.flex='1';info.style.gap='4px';
+  const h=el('h1',null,c.name);h.style.fontSize='24px';info.append(h,el('div','small',c.set));
+  [['Collectr',c.m],['eBay sold',c.e]].forEach(([l,v])=>{const r=el('div','row');r.append(el('span',null,l),el('b',null,v==null?'not checked':money(v)));info.append(r)});
+  const link=el('a','small','Check TCGplayer live');link.href='https://www.tcgplayer.com/search/pokemon/product?q='+encodeURIComponent(c.name+' '+c.no);const pid=c.jp||TCGID[c.p];if(pid)link.href='https://www.tcgplayer.com/product/'+pid;link.target='_blank';link.rel='noopener';info.append(link);
+  if(!has(c)){const b=el('button','sm mustbtn',must(c)?'♥ Must-have':'♡ Make must-have');b.setAttribute('aria-pressed',must(c));b.onclick=()=>{save(c.en||c.id,{must:!must(c)});render()};b.innerHTML=heartSvg(must(c));b.setAttribute('aria-label',must(c)?'Remove must-have':'Make must-have');head.append(b)}
+  head.prepend(pic,info);
+  if(c.twin){const jpSide=!!c.jp,t=byId.get(c.twin),row=el('div','linkrow'),hint=el('button','tapfor','⇄ Tap for '+(jpSide?'EN':'JP')+' '+money(t.m));
+    head.id='flipcard';head.classList.toggle('isjp',jpSide);if(!jpSide)info.children[1].textContent='EN · '+c.set;link.textContent='TCGplayer ↗';link.replaceWith(row);row.append(link,hint);
+    hint.type='button';hint.setAttribute('aria-label','Flip to the '+(jpSide?'English':'Japanese')+' card');head.onclick=e=>{if(!e.target.closest('a,.mustbtn'))flip()};
+    if(!hinted){hinted=true;setTimeout(()=>head.isConnected&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&head.animate([0,-9,4,-2,0].map(d=>({transform:`perspective(900px) rotateY(${d}deg)`})),{duration:800,easing:'ease-in-out'}),500)}}
+  const form=el('form','box col');form.append(el('h2',null,c.twin?(c.jp?'This vendor · Japanese':'This vendor · English'):'This vendor'));
+  const price=el('input');price.id='vprice';price.inputMode='decimal';price.placeholder='$';
+  const two=field('THEIR PRICE',price);
+  const verdict=el('div','verdict',message||'Type their price to see how it compares.');verdict.setAttribute('aria-live','polite');
+  const now=el('b');now.setAttribute('aria-live','polite');
+  const offerNow=n=>{const all=[c.base,...offers(c).map(o=>o.price),n].filter(v=>v>0),h=Math.min(...all),v=(n>0||offers(c).length)&&h>=10?Math.min(Math.round(h*.9/5)*5,Math.floor(h)):null;const at=n>0?n:offers(c)[0]?.price,m=must(c)&&at>0&&(c.base==null||at<=c.base*1.1);now.textContent=m?'♥ Must-have: consider buying now.'+(v==null?'':` Offer ${money(v)}.`):v==null?'':`Buying now? Offer ${money(v)}.`;now.hidden=!now.textContent};
+  offerNow();
+  price.oninput=()=>{offerNow(parseFloat(price.value));const n=parseFloat(price.value),base=c.base,low=offers(c)[0],seenNote=low?` Cheapest so far: ${money(low.price)} at ${low.booth}.`:'';if(!(n>0)||base==null){verdict.textContent='Type their price to see how it compares.';verdict.style.background='';return}
+    const over=Math.round((n/base-1)*100);
+    verdict.textContent=(over<=0?'Good deal. At or under market price.':over<=10?`Close: ${over}% over market.`:`High: ${over}% over market.`)+seenNote;
+    verdict.style.background=over<=0?'var(--mint)':over<=10?'#ffe9a8':'#ffc9c2'};
+  const log=el('button','go','LOG PRICE');
+  form.append(two,verdict,now,log);
+  form.onsubmit=e=>{e.preventDefault();const n=parseFloat(price.value);if(!(n>0)){price.focus();return}
+    save(c.id,{offers:[...(store[c.id]?.offers||[]),{booth:boothNow().trim()||'Unnamed booth',price:n,at:Date.now()}]});message='Price logged.';render()};
+
+  const seen=el('div','box');seen.append(el('h2',null,'Seen so far'));
+  const list=offers(c);
+  if(!list.length)seen.append(el('div','small','Prices you log show up here, cheapest first.'));
+  list.forEach((o,i)=>{const r=el('div','row line');r.style.fontWeight=i?400:700;
+    const buy=el('button','sm','Buy');buy.onclick=()=>{save(c.id,{got:true,paid:o.price,from:o.booth});message=`Bought from ${o.booth} for ${money(o.price)}.`;render()};
+    const del=el('button','sm','✕');del.setAttribute('aria-label',`Remove ${money(o.price)} from ${o.booth}`);
+    del.onclick=()=>{const all=[...store[c.id].offers];all.splice(all.findIndex(x=>x.booth===o.booth&&x.price===o.price),1);save(c.id,{offers:all});message='Price removed.';render()};
+    r.append(el('span',null,(i?'':'★ ')+o.booth),el('span',null,money(o.price)));if(!has(c))r.append(buy);r.append(del);seen.append(r)});
+
+  // Browsing comes first (log prices), the buying numbers come after
+  const parts=has(c)?[head]:[boothBar(),head];
+  if(has(c)){const own=el('div','box row');
+    const undo=el('button','sm',"I don't have it");undo.onclick=()=>{disown(c);message='';render()};
+    own.append(el('b',null,store[c.id]?.paid?`✓ Bought for ${money(store[c.id].paid)}`:'✓ Already owned'),undo);parts.push(own)}
+  else{const own=el('button','sm','I already have this one');own.onclick=()=>{save(c.id,{got:true,paid:0});render()};parts.push(form,seen,own)}
+  if(has(c)&&list.length)parts.push(seen);
+  if(c.note){const n=el('div','box small',c.note);parts.push(n)}
+  s.replaceChildren(...parts);
+}
+
+const picked=c=>!has(c)&&!!store[c.id]?.pick&&offers(c).length>0;
+
+let mode='Deals',justBought=null,cleared=[];
+// everything waiting in the cart, plus every card you've paid for, however you bought it
+const planned=()=>all.filter(c=>own(c)?store[c.id]?.paid>0:picked(c));
+const saving=c=>c.base==null?-Infinity:c.base-offers(c)[0].price;
+// booths are listed in the order you first logged a price at them
+const firstSeen=n=>Math.min(...all.flatMap(c=>(store[c.id]?.offers||[]).filter(o=>o.booth.toLowerCase()===n.toLowerCase()).map(o=>o.at||Infinity)));
+function renderPlan(){
+  const list=all.filter(picked),total=list.reduce((t,c)=>t+offers(c)[0].price,0),box=$('plan'),left=budget()-spent()-total;
+  const big=el('div','big',!budget()?money(total):left<0?`Over by ${money(-left)}`:`${money(left)} left`);
+  if(budget()&&left<0)big.style.color='var(--red)';
+  box.replaceChildren(el('div','small',budget()?'AFTER YOU CHECK OUT':'CART TOTAL'),big,
+    el('div','small',(budget()?`Budget ${money(budget())} · `:'')+`Spent ${money(spent())} · In cart ${money(total)}`));
+  if(budget()){const m=meter('Budget left',Math.max(0,left),budget(),`${Math.round(Math.max(0,left)/budget()*100)}%`);if(left<0)m.classList.add('over');box.append(m)}
+  // against market: cart cards at the vendor's price, bought cards at what you paid
+  const deals=all.filter(c=>c.base!=null).map(c=>picked(c)?c.base-offers(c)[0].price:own(c)&&store[c.id]?.paid>0?c.base-store[c.id].paid:null).filter(v=>v!=null);
+  if(deals.length){const d=Math.round(deals.reduce((t,v)=>t+v,0)*100)/100;
+    box.append(el('div','saved'+(d<0?' over':''),d>0?`Saving ${money(d)} vs market`:d<0?`${money(-d)} over market`:'At market price'))}
+  $('modeTabs').replaceChildren(...['Deals','Buy run'].map(m=>{const b=el('button',null,m==='Deals'?m:`Cart (${list.length})`);b.setAttribute('aria-pressed',m===mode);b.onclick=()=>{mode=m;renderDeals();scrollTo(0,0)};return b}));
+}
+function row(c,info,side){
+  const wrap=el('div','box deal'),thumb=el('button','thumb');thumb.setAttribute('aria-label','Open '+c.name);thumb.append(art(c));thumb.onclick=()=>go('check',c.id);
+  const i=el('div','info');i.append(...info);const s=el('div','side');s.append(...side);wrap.append(thumb,i,s);return wrap;
+}
+// name, set and card number each get their own line
+function ident(c){return [el('span','nm',c.name),el('span','sub',c.set),...(must(c)?[el('span','musttag','♥ Must-have')]:[])]}
+function dealRow(c){
+  const o=offers(c)[0],on=!!store[c.id]?.pick,d=Math.round(saving(c)*100)/100;
+  const tag=el('span','save',c.base==null?'No market price':d>0?`${money(d)} under market`:d<0?`${money(-d)} over market`:'At market');
+  if(d<0)tag.classList.add('over');
+  if(c.base&&d/c.base>=.15){tag.classList.add('great');tag.textContent=`★ ${money(d)} under market`}
+  const ask=el('span','ask');ask.append(el('b',null,money(o.price)),` at ${o.booth}`);const add=el('button',on?'mark':'mark primary',on?'✓ In cart':'Add to cart');add.setAttribute('aria-pressed',on);add.setAttribute('aria-label',(on?'Remove from buy list: ':'Add to buy list: ')+c.name);
+  add.onclick=()=>{save(c.id,{pick:!on});renderDeals()};
+  return row(c,[...ident(c),ask,tag],[add]);
+}
+function runRow(c){
+  const o=offers(c)[0],done=own(c);
+  if(done){const undo=el('button','mark','Undo');undo.onclick=()=>{save(c.id,{got:false,paid:0,from:''});renderDeals()};
+    const w=row(c,[...ident(c),paidLine(store[c.id].paid)],[undo]);w.classList.add('done');if(justBought===c.id){justBought=null;celebrate(w)}return w}
+  const paid=el('input');paid.inputMode='decimal';paid.value=o.price;paid.setAttribute('aria-label','Price paid for '+c.name);
+  const buy=el('button','mark primary','Bought');buy.onclick=()=>{const n=parseFloat(paid.value);if(!(n>0)){paid.focus();return}save(c.id,{got:true,paid:n,from:o.booth});justBought=c.id;renderDeals()};
+  const line=(label,v,cls)=>{const d=el('span',cls);d.append(el('span',null,label),el('b',null,money(v)));return d};
+  const offer=opening(c),lab=el('label','paidbox','YOU PAID');lab.append(paid);
+  return row(c,[...ident(c),line('Vendor asks',o.price,'pl first'),...(offer==null?[]:[line('You offer',offer,'pl you')])],[lab,buy]);
+}
+function celebrate(w){
+  const fx=el('div','fx');fx.setAttribute('role','status');fx.append(el('span','got-it','Got it!'));
+  for(let k=0;k<10;k++){const a=k/10*Math.PI*2,st=el('i',null,'★');st.setAttribute('aria-hidden','true');st.style.setProperty('--x',Math.round(Math.cos(a)*(k%2?150:100))+'px');st.style.setProperty('--y',Math.round(Math.sin(a)*(k%2?75:50))+'px');fx.append(st)}
+  w.classList.add('pop');w.append(fx);setTimeout(()=>{fx.remove();w.classList.remove('pop')},1600);
+}
+function paidLine(v){const d=el('span','pl first paidline');d.append(el('span',null,'✓ You paid'),el('b',null,money(v)));return d}
+function renderDeals(){
+  const deals=mode==='Deals';
+  $('dealTabs').hidden=$('dealGrid').hidden=!deals;$('run').hidden=deals;
+  renderPlan();
+  if(deals){
+    chips($('dealTabs'),dealFilter,f=>{dealFilter=f;renderDeals()});
+    const list=all.filter(c=>!has(c)&&offers(c).length&&inFilter(c,dealFilter)).sort((a,b)=>must(b)-must(a)||saving(b)-saving(a));
+    $('dealGrid').replaceChildren(...list.map(dealRow));
+    if(list.some(c=>c.base&&saving(c)/c.base>=.15))$('dealGrid').prepend(el('div','key','★ = great deal, at least 15% under market'));
+    if(!list.length)$('dealGrid').replaceChildren(el('div','box small','Log vendor prices in Price check and your deals show up here.'));
+    return;
+  }
+  const booths=new Map();
+  planned().forEach(c=>{const o=offers(c)[0],name=own(c)?store[c.id].from||o?.booth||'Booth not noted':o.booth,k=name.toLowerCase(),r=booths.get(k)||{name,items:[],sum:0};r.items.push(c);if(!own(c))r.sum+=o.price;booths.set(k,r)});
+  const parts=[];
+  [...booths.values()].sort((a,b)=>firstSeen(a.name)-firstSeen(b.name)).forEach(r=>{
+    const h=el('div','stop');h.append(el('span',null,r.name),el('span',null,r.sum?money(r.sum):'✓ Done'));parts.push(h,...r.items.map(runRow))});
+  $('run').replaceChildren(...parts);
+  const inCart=all.filter(picked);
+  if(inCart.length){cleared=[];const b=el('button','sm clear','Clear cart');b.onclick=()=>{cleared=inCart.map(c=>c.id);cleared.forEach(id=>save(id,{pick:false}));renderDeals();scrollTo(0,0)};$('run').prepend(b)}
+  else if(cleared.length){const d=el('div','box row'),u=el('button','sm','Undo');u.onclick=()=>{cleared.forEach(id=>save(id,{pick:true}));cleared=[];renderDeals()};d.setAttribute('role','status');d.append(el('b',null,'Cart cleared'),u);$('run').prepend(d)}
+  if(!parts.length&&!cleared.length)$('run').replaceChildren(el('div','box small','Tap Add to cart on a deal and its booth shows up here.'));
+}
+
+function render(){
+  ['home','check','deals'].forEach(v=>$(v).hidden=v!==view);
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  const names=new Set(all.flatMap(c=>(store[c.id]?.offers||[]).map(o=>o.booth)));
+  $('booths').replaceChildren(...[...names].map(n=>{const o=el('option');o.value=n;return o}));
+  ({home:renderHome,check:renderCheck,deals:renderDeals})[view]();
+}
+function go(v,id){if(id&&id!==current){current=id}message='';view=v;render();scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+$('owned').onclick=()=>{showOwned=!showOwned;renderHome()};
+$('q').oninput=()=>{mine=null;$('qclear').hidden=!$('q').value;renderHome()};
+// one tap empties the search and keeps the keyboard up for the next card
+$('qclear').onpointerdown=$('qclear').onmousedown=e=>e.preventDefault();
+$('qclear').onclick=()=>{$('q').value='';$('q').oninput();$('q').focus()};
+// ---- backup and restore: everything you've entered, as one small file ----
+const say=(...n)=>$('backupSay').replaceChildren(...n);
+$('doBackup').onclick=async()=>{
+  const text=JSON.stringify({app:'cardhunt',at:new Date().toISOString(),store}),name='card-hunt-backup.json';
+  const file=['application/json','text/plain'].map(type=>new File([text],name,{type})).find(f=>navigator.canShare?.({files:[f]}));
+  if(file){try{await navigator.share({files:[file]});say('Backup shared.');return}catch(e){if(e.name==='AbortError')return}}
+  const a=el('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.append(a);a.click();a.remove();say('Backup downloaded.');
+};
+$('doRestore').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let data;try{data=JSON.parse(await f.text())}catch(x){}
+  if(data?.app!=='cardhunt'||!data.store||typeof data.store!=='object'){say('That file isn’t a Card Hunt backup.');return}
+  // ask first, because this replaces what's on the phone
+  const yes=el('button',null,'Replace'),no=el('button',null,'Cancel');yes.type=no.type='button';no.onclick=()=>say();
+  yes.onclick=()=>{const old=Object.keys(store);store=data.store;keep();if(col)new Set([...old,...Object.keys(store)]).forEach(k=>col.doc(k).set(store[k]||{}).catch(()=>{}));render();say('Restored.')};
+  say(el('span',null,`Replace everything with the backup from ${new Date(data.at).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}?`),yes,no);
+};
+$('line').onclick=()=>{const box=$('budgetBox');box.hidden=!box.hidden;$('backup').hidden=box.hidden;$('backupSay').replaceChildren();$('line').setAttribute('aria-expanded',!box.hidden);$('edit').textContent=!box.hidden?'Done':budget()?'Edit budget':'Set budget';if(!box.hidden)$('budget').focus()};
+$('budget').oninput=e=>{save('budget',{value:parseFloat(e.target.value)||0});renderHome()};
+render();
+
+/* Offline copy. Only the web version can do this, not the one inside Claude. */
+const picUrl=c=>c.jp?spareUrl(c):`https://assets.tcgdex.net/en/${c.p}/low.webp`,spareUrl=c=>SPARE[c.p]&&`https://tcgplayer-cdn.tcgplayer.com/product/${SPARE[c.p]}_in_1000x1000.jpg`;
+async function savedCount(){const p=await caches.open('cardhunt-pics-v1');let n=0;for(const c of all){if(await p.match(picUrl(c))||(spareUrl(c)&&await p.match(spareUrl(c))))n++}return n}
+async function showSaved(){const n=await savedCount(),done=n===all.length;
+  $('offlineNote').textContent=done?'✓ Ready for offline. All card pictures are saved.':n?`${n} of ${all.length} pictures saved. Tap to get the rest.`:'Do this on Wi-Fi before the show.';
+  $('offline').classList.toggle('done',done);
+  $('offlineBtn').textContent=done?'Check offline copy':'Save for offline'}
+// "opaque" is for the backup picture site: it lets the app keep a picture but not inspect it
+async function keepCopy(cache,url,opaque){if(await cache.match(url))return true;
+  try{const r=await fetch(url);if(!r.ok)return false;await cache.put(url,r);return true}
+  catch(e){if(!opaque)return false;try{await cache.put(url,await fetch(url,{mode:'no-cors'}));return true}catch(x){return false}}}
+async function saveOffline(){
+  const btn=$('offlineBtn'),note=$('offlineNote');btn.disabled=true;
+  try{
+    await navigator.serviceWorker.ready;navigator.storage?.persist?.();
+    const app=await caches.open('cardhunt-app-v1'),pics=await caches.open('cardhunt-pics-v1');
+    // the lettering style
+    const css=document.querySelector('link[href*="fonts.googleapis"]').href;
+    if(await keepCopy(app,css))for(const m of (await (await app.match(css)).text()).matchAll(/url\((https:[^)]+)\)/g))await keepCopy(app,m[1]);
+    const todo=[...all];let n=0;
+    // six pictures at a time
+    await Promise.all(Array.from({length:6},async()=>{let c;while((c=todo.shift())){
+      if((c.jp||!await keepCopy(pics,picUrl(c)))&&spareUrl(c))await keepCopy(pics,spareUrl(c),true);
+      note.textContent=`Saving pictures ${++n} of ${all.length}…`}}));
+    await showSaved();
+  }catch(e){note.textContent="Couldn't save. Check your signal or storage space and try again."}
+  btn.disabled=false;
+}
+if(false&&/(\.github\.io|^localhost|^127\.0\.0\.1)$/.test(location.hostname)){
+  navigator.serviceWorker.register('sw.js').then(()=>{$('offline').hidden=false;$('offlineBtn').onclick=saveOffline;showSaved()}).catch(()=>{});
+}
+
+(async()=>{try{
+  if(!window.claude?.use)return;
+  const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+  if(!db||!user)return;
+  col=db.collection('data/users/'+await user.id());
+  col.onSnapshot(s=>{let changed=false;s.docs.forEach(d=>{const v=d.data();if(v&&(!store[d.id]||v.t>store[d.id].t)){store[d.id]={...v};changed=true}});
+    // don't wipe a price that is being typed
+    if(changed){keep();if(document.activeElement?.tagName!=='INPUT')render()}},()=>{});
+}catch(e){}})();
+
+// TEST COPY ONLY: open on Gastly, and make sure the offline copy of the real app is left as it was
+go('check','sv-sv05-177');
+if('caches'in window)setTimeout(async()=>{try{const r=await fetch('index.html?fresh='+Date.now(),{cache:'no-store'});if(r.ok)await(await caches.open('cardhunt-app-v1')).put('./',r)}catch(e){}},3000);
+</script>
+</body>
+</html>
