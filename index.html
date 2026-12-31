@@ -168,6 +168,13 @@ main{padding-top:calc(env(safe-area-inset-top) + 14px)}
 #line b{font-size:16px;font-weight:700}
 #edit{flex:none;display:flex;align-items:center;height:32px;padding:0 12px;border:2px solid #b9b7c9;border-radius:16px;font-size:13px;font-weight:700;color:var(--ink)}
 #line:active #edit{background:#eceaf4}
+.duo{display:flex;flex-direction:column;align-self:stretch!important;gap:2px;padding:4px 6px 0!important;font-size:15px}
+.duo span{display:flex;justify-content:space-between;align-items:baseline}.duo i{font-style:normal;font-size:12px;font-weight:700;opacity:.65}
+.flipart{position:relative;flex:none;width:92px;padding:0;border:0;background:none;cursor:pointer;align-self:center}
+.fold{position:absolute;left:-2px;top:-2px;width:40px;height:40px;padding:3px 0 0 4px;text-align:left;font-size:11px;font-weight:800;color:#22223b;background:linear-gradient(315deg,transparent 49%,#22223b 49% 53%,#ffd23f 53%);border-radius:8px 0 0 0}
+#check .box.isjp{background:#e8f3ff}
+#check .box.row{position:relative}#check .box.row h1{padding-right:44px}
+#check .mustbtn{position:absolute;top:10px;right:10px;width:34px;height:34px;min-width:0;min-height:0;padding:0;margin:0;border-width:2px;border-radius:50%;box-shadow:none;display:flex;align-items:center;justify-content:center;line-height:0}
 </style>
 </head>
 <body>
@@ -364,7 +371,91 @@ X|145|Zapdos|30th Celebration|me/30th/133|3|3.24||1`;
 const cards=DATA.trim().split('\n').map(l=>{const [g,d,name,set,p,m,e,note,got]=l.split('|');const c={g,d:+d,name,set,p,m:m?+m:null,e:e?+e:null,note:note||'',owned:!!got,no:p.split('/').pop()};c.id=p.replace(/[^a-z0-9]/gi,'-');if(!/#/.test(set)&&!set.endsWith(c.no))c.set+=' #'+c.no;return c});
 // Lower of the two prices. Exceptions: cards with shaky eBay sales use Collectr; Chansey has a manual price
 cards.forEach(c=>c.base=c.d===113&&c.g==='M'?65:/check condition before offering/.test(c.note||'')&&c.m!=null?c.m:(c.m!=null&&c.e!=null?Math.min(c.m,c.e):c.m??c.e));
-const byId=new Map(cards.map(c=>[c.id,c]));
+// Japanese printings with the same art: English picture path|TCGplayer id|TCGplayer US$|set|eBay sold (CAD)
+const JPDATA=`
+sv/sv03.5/166|566511|16.67|151 #166|
+sv/sv03.5/167|566512|11.31|151 #167|
+sv/sv03.5/168|566513|21.78|151 #168|34.6
+sv/sv03.5/169|566514|14.29|151 #169|
+sv/sv03.5/170|566515|18.84|151 #170|
+sv/sv03.5/171|566516|11.44|151 #171|
+sv/sv03.5/172|566517|4.69|151 #172|
+sv/sv03.5/173|566518|19.46|151 #173|
+sv/sv03.5/174|566519|3.71|151 #174|
+sv/sv03.5/175|566520|19.75|151 #175|
+sv/sv03.5/176|566521|11.56|151 #176|
+sv/sv03.5/177|566522|4.9|151 #177|
+sv/sv03.5/178|566523|3.8|151 #178|
+sv/sv03.5/179|566524|2.53|151 #179|
+sv/sv03.5/180|566525|3.41|151 #180|
+sv/sv03.5/181|566526|9.92|151 #182|
+sv/sv03.5/198|566543|95.07|151 #200|
+sv/sv03.5/199|566544|317.15|151 #201|
+sv/sv03.5/200|566545|100.74|151 #202|
+sv/sv03.5/201|566546|49.74|151 #203|
+sv/sv03.5/202|566547|63.89|151 #204|
+sv/sv03/207|567072|4.5|Ruler of the Black Flame #118|
+sv/sv03/208|567073|3.47|Ruler of the Black Flame #119|
+me/me03/099|674411|1.16|Nihil Zero #92|
+sv/sv10/202|629049|2.05|Glory of Team Rocket #108|
+sv/sv05/176|568413|5.02|Wild Force #79|
+sv/sv02/211|565936|14.53|Clay Burst #74|
+me/me03/094|674405|6.85|Nihil Zero #86|
+sv/sv09/184|615002|122.02|Battle Partners #126|
+me/me03/119|674431|18.6|Nihil Zero #112|
+me/me01/138|647176|3.83|Mega Brave #67|
+sv/sv03/199|567064|14.69|Ruler of the Black Flame #110|
+me/me02/105|655870|2.53|Inferno X #91|
+sv/sv03/198|567063|5.27|Ruler of the Black Flame #109|
+sv/sv08/208|587723|3.29|Super Electric Breaker #116|
+me/me02.5/239|665877|1.44|MEGA Dream ex #206|
+sv/sv10/203|629050|10.31|Glory of Team Rocket #109|
+me/me03/121|674433|50.76|Nihil Zero #114|
+sv/sv06.5/078|566326|11.34|Night Wanderer #75|
+me/me06/106|709231|3.53|Storm Emeralda #78|
+sv/sv06/181|566130|7.22|Crimson Haze #75|
+sv/sv10/189|623317|3.75|Heat Wave Arena #69|
+sv/sv01/204|568308|17.04|Violet ex #82|
+me/me05/090|695014|2.95|Abyss Eye #87|
+sv/sv05/177|568414|28.83|Wild Force #80|41.8
+me/me02.5/284|665911|223.42|MEGA Dream ex #240|
+sv/sv01/210|568312|14.69|Violet ex #86|
+me/me01/135|647175|1.47|Mega Brave #66|
+sv/sv10/199|629046|3.23|Glory of Team Rocket #105|
+sv/sv06/187|568103|15.51|Mask of Change #113|22.4
+sv/sv10/204|629051|4.68|Glory of Team Rocket #110|
+me/me01/182|647240|18.25|Mega Symphonia #89|
+sv/sv06.5/067|566318|6.46|Night Wanderer #67|9.8
+me/me05/087|695065|1.96|Abyss Eye #84|
+me/me03/118|674430|12.79|Nihil Zero #111|
+sv/sv06/168|566122|3.74|Crimson Haze #67|
+me/me04/096|683745|1.54|Ninja Spinner #94|
+sv/sv02/218|568207|2.94|Triplet Beat #84|
+sv/sv02/203|568203|103.36|Triplet Beat #80|
+me/30th/131|716908|2.49|30th Celebration #106|
+sv/sv10/194|623320|14.27|Heat Wave Arena #72|
+sv/sv06/188|566133|30.86|Crimson Haze #78|
+sv/sv09/161|614978|6.0|Battle Partners #102|
+sv/sv10/229|629065|81.65|Glory of Team Rocket #124|
+me/me02.5/290|665917|131.99|MEGA Dream ex #246|
+sv/sv10/231|629066|341.52|Glory of Team Rocket #125|
+me/me02.5/281|665908|63.5|MEGA Dream ex #237|
+sv/sv04.5/232|567746|463.96|Shiny Treasure ex #347|
+me/me01/133|647173|5.34|Mega Brave #64|
+me/me01/134|647174|3.44|Mega Brave #65|
+me/me01/177|647196|33.76|Mega Brave #87|
+sv/sv03/223|567088|165.41|Ruler of the Black Flame #134|
+sv/sv04.5/234|567748|205.59|Shiny Treasure ex #349|
+me/me02/125|655886|559.57|Inferno X #110|
+sv/sv08/238|587699|257.71|Super Electric Breaker #132|
+me/me02.5/277|665905|114.29|MEGA Dream ex #234|
+sv/sv10/233|629067|74.56|Glory of Team Rocket #126|
+me/me02.5/226|665870|9.51|MEGA Dream ex #199|
+sv/sv10/193|623319|24.12|Heat Wave Arena #71|
+me/30th/133|716910|2.43|30th Celebration #108|`.trim().split('\n').map(l=>l.split('|'));
+const twins=JPDATA.map(([p,jid,usd,label,ebay])=>{const en=cards.find(c=>c.p===p);if(!en)return;const m=Math.round(usd*1.4405*100)/100,e=ebay?+ebay:null;
+  const t={...en,id:'jp-'+en.id,p:'jp/'+en.id,set:'JP · '+label,m,e,base:e==null?m:Math.min(m,e),note:'',owned:false,jp:+jid,en:en.id};en.twin=t.id;t.twin=en.id;return t}).filter(Boolean);
+const all=cards.concat(twins),byId=new Map(all.map(c=>[c.id,c]));
 
 /* Saved on this phone. Inside Claude it also syncs to your private database. */
 let store={};try{store=JSON.parse(localStorage.getItem('cardhunt')||'{}')||{}}catch(e){}
@@ -377,20 +468,23 @@ const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className
 // tiles are small: cents under $10, whole dollars from $10 up
 const tilePrice=v=>v!=null&&v<10?'$'+v.toFixed(2):money(v==null?v:Math.round(v));
 const money=v=>v==null?'–':(v<0?'-$':'$')+Math.abs(v).toLocaleString('en-CA',{minimumFractionDigits:Number.isInteger(Math.round(v*100)/100)?0:2,maximumFractionDigits:2});
-const has=c=>store[c.id]&&'got'in store[c.id]?store[c.id].got:c.owned;
+const own=c=>store[c.id]&&'got'in store[c.id]?store[c.id].got:c.owned;
+const has=c=>own(c)||!!c.twin&&own(byId.get(c.twin));
+const disown=c=>[c,byId.get(c.twin)].forEach(x=>x&&own(x)&&save(x.id,{got:false,paid:0,from:''}));
 const offers=c=>[...(store[c.id]?.offers||[])].sort((a,b)=>a.price-b.price);
 const happy=c=>{const all=[c.base,...offers(c).map(o=>o.price)].filter(v=>v!=null);return all.length?Math.min(...all):null};
 const opening=c=>{const h=happy(c);return h==null||h<10?null:Math.min(Math.round(h*.9/5)*5,Math.floor(h))};
-const must=c=>!!store[c.id]?.must;
+const must=c=>!!store[c.en||c.id]?.must;
 const inFilter=(c,f)=>f==='All'||f==='♥'&&must(c)||f!=='♥'&&(f==='Ampharos'?c.g==='A':c.g!=='A'&&c.d<=151);
-const spent=()=>cards.reduce((s,c)=>s+(has(c)&&store[c.id]?.paid||0),0);
+const spent=()=>all.reduce((s,c)=>s+(own(c)&&store[c.id]?.paid||0),0);
 const budget=()=>store.budget?.value||0;
 
 // TCGplayer pictures for the few cards the main picture source doesn't have
 const SPARE={'sv/sv10/074':632884,'me/mep/075':694681,'ecard/ecard2/H1':83537,'sv/svp/051':517175,'me/mep/027':659232,'me/mep/106':713287,'sv/svp/159':594386,'me/mep/101':713260,'sv/svp/044':512035};
+twins.forEach(t=>SPARE[t.p]=t.jp);
 function art(c){
   const a=el('div','art'+(c.g==='A'?'':' k'),c.g==='A'?'#'+c.no:'No. '+String(c.d).padStart(3,'0'));
-  if(!blocked){const i=new Image();i.loading='lazy';i.alt='';const spare=SPARE[c.p];let tried=false;i.onerror=()=>{if(spare&&!tried){tried=true;i.src=`https://tcgplayer-cdn.tcgplayer.com/product/${spare}_in_1000x1000.jpg`}else i.remove()};i.src=`https://assets.tcgdex.net/en/${c.p}/low.webp`;a.append(i)}
+  if(!blocked){const i=new Image();i.loading='lazy';i.alt='';const spare=SPARE[c.p];let tried=false;i.onerror=()=>{if(spare&&!tried){tried=true;i.src=`https://tcgplayer-cdn.tcgplayer.com/product/${spare}_in_1000x1000.jpg`}else i.remove()};if(c.jp){tried=true;i.src=`https://tcgplayer-cdn.tcgplayer.com/product/${c.jp}_in_1000x1000.jpg`}else i.src=`https://assets.tcgdex.net/en/${c.p}/low.webp`;a.append(i)}
   return a;
 }
 document.addEventListener('securitypolicyviolation',e=>{if(e.blockedURI.includes('tcgdex')){blocked=true;$('notice').style.display='block';document.querySelectorAll('.art img').forEach(i=>i.remove())}});
@@ -415,14 +509,21 @@ function renderStats(){
 // One tile: tap the card to check its price, tap the button to mark that you have it
 function heart(c,after){
   const on=must(c),h=el('button','heart',on?'♥':'♡');h.type='button';h.setAttribute('aria-pressed',on);h.setAttribute('aria-label','Must-have: '+c.name+', '+c.set);
-  h.onclick=()=>{save(c.id,{must:!on});after()};return h;
+  h.onclick=()=>{save(c.en||c.id,{must:!on});after()};return h;
 }
+function priceBlock(c){const t=byId.get(c.twin);if(!t)return el('span','price',tilePrice(c.base));const w=el('span','price duo');[['EN',c.base],['JP',t.base]].forEach(([l,v])=>{const r=el('span');r.append(el('i',null,l),el('b',null,tilePrice(v)));w.append(r)});return w}
+const heartSvg=on=>`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20C7 16.4 3.5 13.2 3.5 9.2C3.5 6.5 5.5 4.5 8 4.5C9.7 4.5 11.2 5.4 12 6.9C12.8 5.4 14.3 4.5 16 4.5C18.5 4.5 20.5 6.5 20.5 9.2C20.5 13.2 17 16.4 12 20Z" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
+let hinted=false;
+function flip(){const art=()=>document.querySelector('#flipcard .flipart'),swap=()=>{current=byId.get(current).twin;message='';render()};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){swap();art().focus({preventScroll:true});return}
+  art().animate([{transform:'perspective(600px) rotateY(0) scale(1)'},{transform:'perspective(600px) rotateY(90deg) scale(1.08)'}],{duration:170,easing:'ease-in'}).onfinish=()=>{swap();art().animate([{transform:'perspective(600px) rotateY(-90deg) scale(1.08)'},{transform:'perspective(600px) rotateY(0) scale(1)'}],{duration:320,easing:'cubic-bezier(.2,1.4,.4,1)'});art().focus({preventScroll:true});
+    document.querySelector('#flipcard .col').animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:260})}}
 function tile(c){
   const own=has(c),wrap=el('div','box card'+(own?' got':''));
-  const open=el('button','open');open.append(art(c),el('span','name',c.name),el('span','set',c.set),el('span','price',tilePrice(c.base)));open.onclick=()=>go('check',c.id);
+  const open=el('button','open');open.append(art(c),el('span','name',c.name),el('span','set',c.set),priceBlock(c));open.onclick=()=>go('check',c.id);
   const mark=el('button','mark',own?'✓ Owned':'Mark owned');mark.setAttribute('aria-pressed',own);mark.setAttribute('aria-label',(own?'Owned: ':'Mark owned: ')+c.name+', '+c.set);
   // swap just this tile, so the list doesn't jump while you're ticking cards off
-  mark.onclick=()=>{save(c.id,{got:!has(c)});const next=tile(c);wrap.replaceWith(next);renderStats();next.querySelector('.mark').focus({preventScroll:true})};
+  mark.onclick=()=>{has(c)?disown(c):save(c.id,{got:true});const next=tile(c);wrap.replaceWith(next);renderStats();next.querySelector('.mark').focus({preventScroll:true})};
   wrap.append(open,mark);
   if(!own){const h=heart(c,()=>{const next=tile(c);filter==='♥'?renderHome():wrap.replaceWith(next);next.querySelector('.heart')?.focus({preventScroll:true})});wrap.append(h)}
   return wrap;
@@ -618,11 +719,13 @@ function renderCheck(){
   const head=el('div','box row'),pic=art(c);pic.style.width='92px';pic.style.flex='none';
   const info=el('div','col');info.style.flex='1';info.style.gap='4px';
   const h=el('h1',null,c.name);h.style.fontSize='24px';info.append(h,el('div','small',c.set));
-  [['Collectr',c.m],['eBay sold',c.e]].forEach(([l,v])=>{const r=el('div','row');r.append(el('span',null,l),el('b',null,v==null?'not checked':money(v)));info.append(r)});
-  const link=el('a','small','Check TCGplayer live');link.href='https://www.tcgplayer.com/search/pokemon/product?q='+encodeURIComponent(c.name+' '+c.no);link.target='_blank';link.rel='noopener';info.append(link);
-  if(!has(c)){const b=el('button','sm mustbtn',must(c)?'♥ Must-have':'♡ Make must-have');b.setAttribute('aria-pressed',must(c));b.onclick=()=>{save(c.id,{must:!must(c)});render()};info.append(b)}
-  head.append(pic,info);
-  const form=el('form','box col');form.append(el('h2',null,'This vendor'));
+  [[c.jp?'TCGplayer':'Collectr',c.m],['eBay sold',c.e]].forEach(([l,v])=>{const r=el('div','row');r.append(el('span',null,l),el('b',null,v==null?'not checked':money(v)));info.append(r)});
+  const link=el('a','small','Check TCGplayer live');link.href='https://www.tcgplayer.com/search/pokemon/product?q='+encodeURIComponent(c.name+' '+c.no);if(c.jp)link.href='https://www.tcgplayer.com/product/'+c.jp;link.target='_blank';link.rel='noopener';info.append(link);
+  if(!has(c)){const b=el('button','sm mustbtn',must(c)?'♥ Must-have':'♡ Make must-have');b.setAttribute('aria-pressed',must(c));b.onclick=()=>{save(c.en||c.id,{must:!must(c)});render()};b.innerHTML=heartSvg(must(c));b.setAttribute('aria-label',must(c)?'Remove must-have':'Make must-have');head.append(b)}
+  head.prepend(pic,info);
+  if(c.twin){const jpSide=!!c.jp,f=el('button','flipart');head.id='flipcard';head.classList.toggle('isjp',jpSide);f.type='button';f.onclick=flip;f.setAttribute('aria-label','Flip to the '+(jpSide?'English':'Japanese')+' card');pic.replaceWith(f);pic.style.width='100%';f.append(pic,el('span','fold',jpSide?'EN':'JP'));
+    if(!hinted){hinted=true;setTimeout(()=>f.isConnected&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&f.animate([0,-18,8,-6,0].map(d=>({transform:`perspective(600px) rotateY(${d}deg)`})),{duration:800,easing:'ease-in-out'}),500)}}
+  const form=el('form','box col');form.append(el('h2',null,c.twin?(c.jp?'This vendor · Japanese':'This vendor · English'):'This vendor'));
   const price=el('input');price.id='vprice';price.inputMode='decimal';price.placeholder='$';
   const two=field('THEIR PRICE',price);
   const verdict=el('div','verdict',message||'Type their price to see how it compares.');verdict.setAttribute('aria-live','polite');
@@ -650,7 +753,7 @@ function renderCheck(){
   // Browsing comes first (log prices), the buying numbers come after
   const parts=has(c)?[head]:[boothBar(),head];
   if(has(c)){const own=el('div','box row');
-    const undo=el('button','sm',"I don't have it");undo.onclick=()=>{save(c.id,{got:false,paid:0,from:''});message='';render()};
+    const undo=el('button','sm',"I don't have it");undo.onclick=()=>{disown(c);message='';render()};
     own.append(el('b',null,store[c.id]?.paid?`✓ Bought for ${money(store[c.id].paid)}`:'✓ Already owned'),undo);parts.push(own)}
   else{const own=el('button','sm','I already have this one');own.onclick=()=>{save(c.id,{got:true,paid:0});render()};parts.push(form,seen,own)}
   if(has(c)&&list.length)parts.push(seen);
@@ -662,19 +765,19 @@ const picked=c=>!has(c)&&!!store[c.id]?.pick&&offers(c).length>0;
 
 let mode='Deals',justBought=null,cleared=[];
 // everything waiting in the cart, plus every card you've paid for, however you bought it
-const planned=()=>cards.filter(c=>has(c)?store[c.id]?.paid>0:picked(c));
+const planned=()=>all.filter(c=>own(c)?store[c.id]?.paid>0:picked(c));
 const saving=c=>c.base==null?-Infinity:c.base-offers(c)[0].price;
 // booths are listed in the order you first logged a price at them
-const firstSeen=n=>Math.min(...cards.flatMap(c=>(store[c.id]?.offers||[]).filter(o=>o.booth.toLowerCase()===n.toLowerCase()).map(o=>o.at||Infinity)));
+const firstSeen=n=>Math.min(...all.flatMap(c=>(store[c.id]?.offers||[]).filter(o=>o.booth.toLowerCase()===n.toLowerCase()).map(o=>o.at||Infinity)));
 function renderPlan(){
-  const list=cards.filter(picked),total=list.reduce((t,c)=>t+offers(c)[0].price,0),box=$('plan'),left=budget()-spent()-total;
+  const list=all.filter(picked),total=list.reduce((t,c)=>t+offers(c)[0].price,0),box=$('plan'),left=budget()-spent()-total;
   const big=el('div','big',!budget()?money(total):left<0?`Over by ${money(-left)}`:`${money(left)} left`);
   if(budget()&&left<0)big.style.color='var(--red)';
   box.replaceChildren(el('div','small',budget()?'AFTER YOU CHECK OUT':'CART TOTAL'),big,
     el('div','small',(budget()?`Budget ${money(budget())} · `:'')+`Spent ${money(spent())} · In cart ${money(total)}`));
   if(budget()){const m=meter('Budget left',Math.max(0,left),budget(),`${Math.round(Math.max(0,left)/budget()*100)}%`);if(left<0)m.classList.add('over');box.append(m)}
   // against market: cart cards at the vendor's price, bought cards at what you paid
-  const deals=cards.filter(c=>c.base!=null).map(c=>picked(c)?c.base-offers(c)[0].price:has(c)&&store[c.id]?.paid>0?c.base-store[c.id].paid:null).filter(v=>v!=null);
+  const deals=all.filter(c=>c.base!=null).map(c=>picked(c)?c.base-offers(c)[0].price:own(c)&&store[c.id]?.paid>0?c.base-store[c.id].paid:null).filter(v=>v!=null);
   if(deals.length){const d=Math.round(deals.reduce((t,v)=>t+v,0)*100)/100;
     box.append(el('div','saved'+(d<0?' over':''),d>0?`Saving ${money(d)} vs market`:d<0?`${money(-d)} over market`:'At market price'))}
   $('modeTabs').replaceChildren(...['Deals','Buy run'].map(m=>{const b=el('button',null,m==='Deals'?m:`Cart (${list.length})`);b.setAttribute('aria-pressed',m===mode);b.onclick=()=>{mode=m;renderDeals();scrollTo(0,0)};return b}));
@@ -695,7 +798,7 @@ function dealRow(c){
   return row(c,[...ident(c),ask,tag],[add]);
 }
 function runRow(c){
-  const o=offers(c)[0],done=has(c);
+  const o=offers(c)[0],done=own(c);
   if(done){const undo=el('button','mark','Undo');undo.onclick=()=>{save(c.id,{got:false,paid:0,from:''});renderDeals()};
     const w=row(c,[...ident(c),paidLine(store[c.id].paid)],[undo]);w.classList.add('done');if(justBought===c.id){justBought=null;celebrate(w)}return w}
   const paid=el('input');paid.inputMode='decimal';paid.value=o.price;paid.setAttribute('aria-label','Price paid for '+c.name);
@@ -716,19 +819,19 @@ function renderDeals(){
   renderPlan();
   if(deals){
     chips($('dealTabs'),dealFilter,f=>{dealFilter=f;renderDeals()});
-    const list=cards.filter(c=>!has(c)&&offers(c).length&&inFilter(c,dealFilter)).sort((a,b)=>must(b)-must(a)||saving(b)-saving(a));
+    const list=all.filter(c=>!has(c)&&offers(c).length&&inFilter(c,dealFilter)).sort((a,b)=>must(b)-must(a)||saving(b)-saving(a));
     $('dealGrid').replaceChildren(...list.map(dealRow));
     if(list.some(c=>c.base&&saving(c)/c.base>=.15))$('dealGrid').prepend(el('div','key','★ = great deal, at least 15% under market'));
     if(!list.length)$('dealGrid').replaceChildren(el('div','box small','Log vendor prices in Price check and your deals show up here.'));
     return;
   }
   const booths=new Map();
-  planned().forEach(c=>{const o=offers(c)[0],name=has(c)?store[c.id].from||o?.booth||'Booth not noted':o.booth,k=name.toLowerCase(),r=booths.get(k)||{name,items:[],sum:0};r.items.push(c);if(!has(c))r.sum+=o.price;booths.set(k,r)});
+  planned().forEach(c=>{const o=offers(c)[0],name=own(c)?store[c.id].from||o?.booth||'Booth not noted':o.booth,k=name.toLowerCase(),r=booths.get(k)||{name,items:[],sum:0};r.items.push(c);if(!own(c))r.sum+=o.price;booths.set(k,r)});
   const parts=[];
   [...booths.values()].sort((a,b)=>firstSeen(a.name)-firstSeen(b.name)).forEach(r=>{
     const h=el('div','stop');h.append(el('span',null,r.name),el('span',null,r.sum?money(r.sum):'✓ Done'));parts.push(h,...r.items.map(runRow))});
   $('run').replaceChildren(...parts);
-  const inCart=cards.filter(picked);
+  const inCart=all.filter(picked);
   if(inCart.length){cleared=[];const b=el('button','sm clear','Clear cart');b.onclick=()=>{cleared=inCart.map(c=>c.id);cleared.forEach(id=>save(id,{pick:false}));renderDeals();scrollTo(0,0)};$('run').prepend(b)}
   else if(cleared.length){const d=el('div','box row'),u=el('button','sm','Undo');u.onclick=()=>{cleared.forEach(id=>save(id,{pick:true}));cleared=[];renderDeals()};d.setAttribute('role','status');d.append(el('b',null,'Cart cleared'),u);$('run').prepend(d)}
   if(!parts.length&&!cleared.length)$('run').replaceChildren(el('div','box small','Tap Add to cart on a deal and its booth shows up here.'));
@@ -737,7 +840,7 @@ function renderDeals(){
 function render(){
   ['home','check','deals'].forEach(v=>$(v).hidden=v!==view);
   document.querySelectorAll('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  const names=new Set(cards.flatMap(c=>(store[c.id]?.offers||[]).map(o=>o.booth)));
+  const names=new Set(all.flatMap(c=>(store[c.id]?.offers||[]).map(o=>o.booth)));
   $('booths').replaceChildren(...[...names].map(n=>{const o=el('option');o.value=n;return o}));
   ({home:renderHome,check:renderCheck,deals:renderDeals})[view]();
 }
@@ -771,10 +874,10 @@ $('budget').oninput=e=>{save('budget',{value:parseFloat(e.target.value)||0});ren
 render();
 
 /* Offline copy. Only the web version can do this, not the one inside Claude. */
-const picUrl=c=>`https://assets.tcgdex.net/en/${c.p}/low.webp`,spareUrl=c=>SPARE[c.p]&&`https://tcgplayer-cdn.tcgplayer.com/product/${SPARE[c.p]}_in_1000x1000.jpg`;
-async function savedCount(){const p=await caches.open('cardhunt-pics-v1');let n=0;for(const c of cards){if(await p.match(picUrl(c))||(spareUrl(c)&&await p.match(spareUrl(c))))n++}return n}
-async function showSaved(){const n=await savedCount(),done=n===cards.length;
-  $('offlineNote').textContent=done?'✓ Ready for offline. All card pictures are saved.':n?`${n} of ${cards.length} pictures saved. Tap to get the rest.`:'Do this on Wi-Fi before the show.';
+const picUrl=c=>c.jp?spareUrl(c):`https://assets.tcgdex.net/en/${c.p}/low.webp`,spareUrl=c=>SPARE[c.p]&&`https://tcgplayer-cdn.tcgplayer.com/product/${SPARE[c.p]}_in_1000x1000.jpg`;
+async function savedCount(){const p=await caches.open('cardhunt-pics-v1');let n=0;for(const c of all){if(await p.match(picUrl(c))||(spareUrl(c)&&await p.match(spareUrl(c))))n++}return n}
+async function showSaved(){const n=await savedCount(),done=n===all.length;
+  $('offlineNote').textContent=done?'✓ Ready for offline. All card pictures are saved.':n?`${n} of ${all.length} pictures saved. Tap to get the rest.`:'Do this on Wi-Fi before the show.';
   $('offline').classList.toggle('done',done);
   $('offlineBtn').textContent=done?'Check offline copy':'Save for offline'}
 // "opaque" is for the backup picture site: it lets the app keep a picture but not inspect it
@@ -789,11 +892,11 @@ async function saveOffline(){
     // the lettering style
     const css=document.querySelector('link[href*="fonts.googleapis"]').href;
     if(await keepCopy(app,css))for(const m of (await (await app.match(css)).text()).matchAll(/url\((https:[^)]+)\)/g))await keepCopy(app,m[1]);
-    const todo=[...cards];let n=0;
+    const todo=[...all];let n=0;
     // six pictures at a time
     await Promise.all(Array.from({length:6},async()=>{let c;while((c=todo.shift())){
-      if(!await keepCopy(pics,picUrl(c))&&spareUrl(c))await keepCopy(pics,spareUrl(c),true);
-      note.textContent=`Saving pictures ${++n} of ${cards.length}…`}}));
+      if((c.jp||!await keepCopy(pics,picUrl(c)))&&spareUrl(c))await keepCopy(pics,spareUrl(c),true);
+      note.textContent=`Saving pictures ${++n} of ${all.length}…`}}));
     await showSaved();
   }catch(e){note.textContent="Couldn't save. Check your signal or storage space and try again."}
   btn.disabled=false;
