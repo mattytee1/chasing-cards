@@ -243,9 +243,11 @@ const inFilter=(c,f)=>f==='All'||(f==='Ampharos'?c.g==='A':c.g!=='A'&&c.d<=151);
 const spent=()=>cards.reduce((s,c)=>s+(has(c)&&store[c.id]?.paid||0),0);
 const budget=()=>store.budget?.value||0;
 
+// TCGplayer pictures for the few cards the main picture source doesn't have
+const SPARE={'sv/sv10/074':632884,'me/mep/075':694681,'ecard/ecard2/H1':83537};
 function art(c){
   const a=el('div','art'+(c.g==='A'?'':' k'),c.g==='A'?'#'+c.no:'No. '+String(c.d).padStart(3,'0'));
-  if(!blocked){const i=new Image();i.loading='lazy';i.alt='';i.onerror=()=>i.remove();i.src=`https://assets.tcgdex.net/en/${c.p}/low.webp`;a.append(i)}
+  if(!blocked){const i=new Image();i.loading='lazy';i.alt='';const spare=SPARE[c.p];let tried=false;i.onerror=()=>{if(spare&&!tried){tried=true;i.src=`https://tcgplayer-cdn.tcgplayer.com/product/${spare}_in_1000x1000.jpg`}else i.remove()};i.src=`https://assets.tcgdex.net/en/${c.p}/low.webp`;a.append(i)}
   return a;
 }
 document.addEventListener('securitypolicyviolation',e=>{if(e.blockedURI.includes('tcgdex')){blocked=true;$('notice').style.display='block';document.querySelectorAll('.art img').forEach(i=>i.remove())}});
