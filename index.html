@@ -146,6 +146,8 @@ main{padding-top:calc(env(safe-area-inset-top) + 14px)}
 .sug .sm{display:flex;gap:10px;align-items:center;text-align:left;box-shadow:none;margin:0}
 .sug b{min-width:64px}
 .sug span{font-weight:400}
+.saved{align-self:flex-start;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--mint);color:#17663a}
+.saved.over{background:#ffd9a0;color:#8a4b00}
 </style>
 </head>
 <body>
@@ -619,6 +621,10 @@ function renderPlan(){
   box.replaceChildren(el('div','small',budget()?'AFTER YOU CHECK OUT':'CART TOTAL'),big,
     el('div','small',(budget()?`Budget ${money(budget())} · `:'')+`Spent ${money(spent())} · In cart ${money(total)}`));
   if(budget()){const m=meter('Budget left',Math.max(0,left),budget(),`${Math.round(Math.max(0,left)/budget()*100)}%`);if(left<0)m.classList.add('over');box.append(m)}
+  // against market: cart cards at the vendor's price, bought cards at what you paid
+  const deals=cards.filter(c=>c.base!=null).map(c=>picked(c)?c.base-offers(c)[0].price:has(c)&&store[c.id]?.paid>0?c.base-store[c.id].paid:null).filter(v=>v!=null);
+  if(deals.length){const d=Math.round(deals.reduce((t,v)=>t+v,0)*100)/100;
+    box.append(el('div','saved'+(d<0?' over':''),d>0?`Saving ${money(d)} vs market`:d<0?`${money(-d)} over market`:'At market price'))}
   $('modeTabs').replaceChildren(...['Deals','Buy run'].map(m=>{const b=el('button',null,m==='Deals'?m:`Cart (${list.length})`);b.setAttribute('aria-pressed',m===mode);b.onclick=()=>{mode=m;renderDeals();scrollTo(0,0)};return b}));
 }
 function row(c,info,side){
