@@ -267,6 +267,7 @@ K|3|Venusaur ex|151 #198|sv/sv03.5/198|127|122
 K|6|Charizard ex|151 #199|sv/sv03.5/199|436|415
 K|9|Blastoise ex|151 #200|sv/sv03.5/200|150|150
 K|65|Alakazam ex|151 #201|sv/sv03.5/201|77|79|
+K|143|Snorlax|SV promo #51|sv/svp/051|26.26|33.02
 K|145|Zapdos ex|151 #202|sv/sv03.5/202|104|107|
 M|16|Pidgey|Obsidian Flames|sv/sv03/207|17|17.28
 M|17|Pidgeotto|Obsidian Flames|sv/sv03/208|16|17.29
@@ -381,7 +382,7 @@ const spent=()=>cards.reduce((s,c)=>s+(has(c)&&store[c.id]?.paid||0),0);
 const budget=()=>store.budget?.value||0;
 
 // TCGplayer pictures for the few cards the main picture source doesn't have
-const SPARE={'sv/sv10/074':632884,'me/mep/075':694681,'ecard/ecard2/H1':83537};
+const SPARE={'sv/sv10/074':632884,'me/mep/075':694681,'ecard/ecard2/H1':83537,'sv/svp/051':517175};
 function art(c){
   const a=el('div','art'+(c.g==='A'?'':' k'),c.g==='A'?'#'+c.no:'No. '+String(c.d).padStart(3,'0'));
   if(!blocked){const i=new Image();i.loading='lazy';i.alt='';const spare=SPARE[c.p];let tried=false;i.onerror=()=>{if(spare&&!tried){tried=true;i.src=`https://tcgplayer-cdn.tcgplayer.com/product/${spare}_in_1000x1000.jpg`}else i.remove()};i.src=`https://assets.tcgdex.net/en/${c.p}/low.webp`;a.append(i)}
