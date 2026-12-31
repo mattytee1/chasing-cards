@@ -231,7 +231,7 @@ X|114|Erika’s Tangela|Ascended Heroes|me/me02.5/218|14|18.67
 X|145|Zapdos|30th Celebration|me/30th/133|3|3.24`;
 const cards=DATA.trim().split('\n').map(l=>{const [g,d,name,set,p,m,e,note,got]=l.split('|');const c={g,d:+d,name,set,p,m:m?+m:null,e:e?+e:null,note:note||'',owned:!!got,no:p.split('/').pop()};c.id=p.replace(/[^a-z0-9]/gi,'-');if(!/#/.test(set))c.set+=' #'+c.no;return c});
 // Lower of the two prices. Exceptions: cards with shaky eBay sales use Collectr; Chansey has a manual price
-cards.forEach(c=>c.base=c.d===113&&c.g==='M'?65:/check condition before offering/.test(c.note||'')&&c.m!=null?c.m:(c.m!=null&&c.e!=null?Math.min(c.m,c.e):c.m));
+cards.forEach(c=>c.base=c.d===113&&c.g==='M'?65:/check condition before offering/.test(c.note||'')&&c.m!=null?c.m:(c.m!=null&&c.e!=null?Math.min(c.m,c.e):c.m??c.e));
 const byId=new Map(cards.map(c=>[c.id,c]));
 
 /* Saved on this phone. Inside Claude it also syncs to your private database. */
@@ -374,7 +374,10 @@ async function savedCount(){const p=await caches.open('cardhunt-pics-v1');let n=
 async function showSaved(){const n=await savedCount(),done=n===cards.length;
   $('offlineNote').textContent=done?'✓ Ready for offline. All card pictures are saved.':n?`${n} of ${cards.length} pictures saved. Tap to get the rest.`:'Do this on Wi-Fi before the show.';
   $('offlineBtn').textContent=done?'Check offline copy':'Save for offline'}
-async function keepCopy(cache,url){if(await cache.match(url))return true;try{const r=await fetch(url);if(!r.ok)return false;await cache.put(url,r);return true}catch(e){return false}}
+// "opaque" is for the backup picture site: it lets the app keep a picture but not inspect it
+async function keepCopy(cache,url,opaque){if(await cache.match(url))return true;
+  try{const r=await fetch(url);if(!r.ok)return false;await cache.put(url,r);return true}
+  catch(e){if(!opaque)return false;try{await cache.put(url,await fetch(url,{mode:'no-cors'}));return true}catch(x){return false}}}
 async function saveOffline(){
   const btn=$('offlineBtn'),note=$('offlineNote');btn.disabled=true;
   try{
@@ -386,7 +389,7 @@ async function saveOffline(){
     const todo=[...cards];let n=0;
     // six pictures at a time
     await Promise.all(Array.from({length:6},async()=>{let c;while((c=todo.shift())){
-      if(!await keepCopy(pics,picUrl(c))&&spareUrl(c))await keepCopy(pics,spareUrl(c));
+      if(!await keepCopy(pics,picUrl(c))&&spareUrl(c))await keepCopy(pics,spareUrl(c),true);
       note.textContent=`Saving pictures ${++n} of ${cards.length}…`}}));
     await showSaved();
   }catch(e){note.textContent="Couldn't save. Check your signal or storage space and try again."}
