@@ -329,11 +329,13 @@ function renderCheck(){
     del.onclick=()=>{const all=[...store[c.id].offers];all.splice(all.findIndex(x=>x.booth===o.booth&&x.price===o.price),1);save(c.id,{offers:all});message='Price removed.';render()};
     r.append(el('span',null,(i?'':'★ ')+o.booth),el('span',null,money(o.price)));if(!has(c))r.append(buy);r.append(del);seen.append(r)});
 
-  const parts=[head,nums];
+  // Browsing comes first (log prices), the buying numbers come after
+  const parts=[head];
+  const buying=el('div','col');buying.append(el('h2',null,'When you go back to buy'),nums);
   if(has(c)){const own=el('div','box row');own.style.background='var(--mint)';
     const undo=el('button','sm',"I don't have it");undo.onclick=()=>{save(c.id,{got:false,paid:0,from:''});message='';render()};
     own.append(el('b',null,store[c.id]?.paid?`✓ Bought for ${money(store[c.id].paid)}`:'✓ Already owned'),undo);parts.push(own)}
-  else{const own=el('button','sm','I already have this one');own.onclick=()=>{save(c.id,{got:true,paid:0});render()};parts.push(form,seen,own)}
+  else{const own=el('button','sm','I already have this one');own.onclick=()=>{save(c.id,{got:true,paid:0});render()};parts.push(form,seen,buying,own)}
   if(has(c)&&list.length)parts.push(seen);
   if(c.note){const n=el('div','box small',c.note);parts.push(n)}
   s.replaceChildren(...parts);
