@@ -127,14 +127,15 @@ h1{font-size:24px}h2{font-size:16px}
 .deal .info .save.great{align-self:flex-start;background:var(--mint);border-radius:6px;padding:2px 6px;font-weight:700}
 .key{font-size:13px;font-weight:700;text-align:center}
 .clear{align-self:flex-end;padding:0 14px}
-/* iPhone notch: keep everything below the status bar, with a solid strip behind it */
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--sky);z-index:5}
-main{padding-top:calc(14px + env(safe-area-inset-top))}
-#top{top:env(safe-area-inset-top)}
-#plan{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:2}
+/* iPhone status bar: iOS 26 skips its top blur when a solid, fixed bar over 10px tall sits at the very top */
+#cap{position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 12px);background:var(--sky);z-index:5}
+main{padding-top:calc(env(safe-area-inset-top) + 14px)}
+#top{top:calc(env(safe-area-inset-top) + 4px)}
+#plan{position:sticky;top:calc(env(safe-area-inset-top) + 12px);z-index:2}
 </style>
 </head>
 <body>
+<div id="cap" aria-hidden="true"></div>
 <main>
   <div class="box small" id="notice">Card pictures are blocked inside Claude. They load in the web version.</div>
 
