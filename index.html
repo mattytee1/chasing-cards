@@ -24,11 +24,14 @@ label{display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:700}
 .tabs,.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .chip{min-height:44px;border:3px solid var(--ink);border-radius:22px;background:var(--cream);font-weight:900}
 .chip[aria-pressed=true]{background:var(--gold)}
-.card{padding:5px;border-radius:10px;display:flex;flex-direction:column;gap:3px;text-align:left;content-visibility:auto;contain-intrinsic-size:auto 220px}
+.card{padding:5px;border-radius:10px;display:flex;flex-direction:column;gap:3px;text-align:left;content-visibility:auto;contain-intrinsic-size:auto 270px}
 .art{aspect-ratio:63/88;border-radius:5px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:5px;font-size:11px;font-weight:900;background:var(--gold)}
 .art.k{background:#ffb0a0}
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.card.got{opacity:.55}
+.card.got .open{opacity:.55}
+.open{display:flex;flex-direction:column;gap:3px;border:0;background:none;padding:0;text-align:left;flex:1}
+.mark{min-height:44px;border:3px solid var(--ink);border-radius:10px;background:#fff;font-weight:700;font-size:13px}
+.mark[aria-pressed=true]{background:var(--mint)}
 .name{font-size:12px;font-weight:700;line-height:15px;height:30px;overflow:hidden}
 .set{font-size:11px;line-height:13px;min-height:26px;overflow-wrap:anywhere}
 .price{font-size:16px;font-weight:900}
@@ -254,7 +257,7 @@ document.addEventListener('securitypolicyviolation',e=>{if(e.blockedURI.includes
 
 function chips(box,cur,pick){box.replaceChildren(...['All','Ampharos','151'].map(l=>{const b=el('button','chip',l);b.setAttribute('aria-pressed',l===cur);b.onclick=()=>pick(l);return b}))}
 
-function renderHome(){
+function renderStats(){
   const b=budget();
   $('left').textContent=b?money(b-spent()):'Not set';
   $('left').style.color=b&&spent()>b?'var(--red)':'';
@@ -262,12 +265,23 @@ function renderHome(){
   const amp=cards.filter(c=>c.g==='A'),kan=cards.filter(c=>c.g!=='A'&&c.d<=151),dex=new Set(kan.filter(has).map(c=>c.d));
   $('amp').textContent=`Ampharos ${amp.filter(has).length} of ${amp.length}`;
   $('kanto').textContent=`Kanto 151: ${dex.size} of 151`;
+}
+// One tile: tap the card to check its price, tap the button to mark that you have it
+function tile(c){
+  const own=has(c),wrap=el('div','box card'+(own?' got':''));
+  const open=el('button','open');open.append(art(c),el('span','name',c.name),el('span','set',c.set),el('span','price',money(c.base)));open.onclick=()=>go('check',c.id);
+  const mark=el('button','mark',own?'✓ Have it':'+ I have it');mark.setAttribute('aria-pressed',own);mark.setAttribute('aria-label',(own?'Have ':'Mark as have: ')+c.name+', '+c.set);
+  // swap just this tile, so the list doesn't jump while you're ticking cards off
+  mark.onclick=()=>{save(c.id,{got:!has(c)});const next=tile(c);wrap.replaceWith(next);renderStats();next.querySelector('.mark').focus({preventScroll:true})};
+  wrap.append(open,mark);return wrap;
+}
+function renderHome(){
+  renderStats();
   chips($('homeTabs'),filter,f=>{filter=f;renderHome()});
   const q=$('q').value.trim().toLowerCase();
   const list=cards.filter(c=>inFilter(c,filter)&&(!q||(c.name+' '+c.set).toLowerCase().includes(q)))
     .sort((a,b)=>has(a)-has(b)||(b.g==='A')-(a.g==='A')||a.d-b.d);
-  $('grid').replaceChildren(...list.map(c=>{const t=el('button','box card'+(has(c)?' got':''));
-    t.append(art(c),el('span','name',c.name),el('span','set',c.set),el('span','price',has(c)?'✓ Owned':money(c.base)));t.onclick=()=>go('check',c.id);return t}));
+  $('grid').replaceChildren(...list.map(tile));
 }
 
 function field(text,input){const l=el('label',null,text);l.append(input);return l}
