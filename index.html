@@ -396,19 +396,19 @@ function renderCheck(){
   [['Collectr',c.m],['eBay sold',c.e]].forEach(([l,v])=>{const r=el('div','row');r.append(el('span',null,l),el('b',null,v==null?'not checked':money(v)));info.append(r)});
   const link=el('a','small','Check TCGplayer live');link.href='https://www.tcgplayer.com/search/pokemon/product?q='+encodeURIComponent(c.name+' '+c.no);link.target='_blank';link.rel='noopener';info.append(link);
   head.append(pic,info);
-  const nums=el('div','nums');
-  [['OFFER (90%)',opening(c),'var(--cream)'],['HAPPY UP TO',c.base??happy(c),'var(--cream)']].forEach(([l,v,bg],i)=>{const d=el('div','box');d.style.background=bg;d.append(el('div','small',l),el('div','big',i===0&&v==null&&happy(c)!=null?'skip':money(v)));nums.append(d)});
-
   const form=el('form','box col');form.append(el('h2',null,'This vendor'));
   const price=el('input');price.id='vprice';price.inputMode='decimal';price.placeholder='$';
   const two=field('THEIR PRICE',price);
   const verdict=el('div','verdict',message||'Type their price to see how it compares.');verdict.setAttribute('aria-live','polite');
-  price.oninput=()=>{const n=parseFloat(price.value),base=c.base,low=offers(c)[0],seenNote=low?` Cheapest so far: ${money(low.price)} at ${low.booth}.`:'';if(!(n>0)||base==null){verdict.textContent='Type their price to see how it compares.';verdict.style.background='';return}
+  const now=el('b');now.setAttribute('aria-live','polite');
+  const offerNow=n=>{const all=[c.base,...offers(c).map(o=>o.price),n].filter(v=>v>0),h=Math.min(...all),v=(n>0||offers(c).length)&&h>=10?Math.min(Math.round(h*.9/5)*5,Math.floor(h)):null;now.textContent=v==null?'':`Buying now? Offer ${money(v)}.`;now.hidden=v==null};
+  offerNow();
+  price.oninput=()=>{offerNow(parseFloat(price.value));const n=parseFloat(price.value),base=c.base,low=offers(c)[0],seenNote=low?` Cheapest so far: ${money(low.price)} at ${low.booth}.`:'';if(!(n>0)||base==null){verdict.textContent='Type their price to see how it compares.';verdict.style.background='';return}
     const over=Math.round((n/base-1)*100);
     verdict.textContent=(over<=0?'Good deal. At or under market price.':over<=10?`Close: ${over}% over market.`:`High: ${over}% over market.`)+seenNote;
     verdict.style.background=over<=0?'var(--mint)':over<=10?'#ffe9a8':'#ffc9c2'};
   const log=el('button','go','LOG PRICE');
-  form.append(two,verdict,log);
+  form.append(two,verdict,now,log);
   form.onsubmit=e=>{e.preventDefault();const n=parseFloat(price.value);if(!(n>0)){price.focus();return}
     save(c.id,{offers:[...(store[c.id]?.offers||[]),{booth:boothNow().trim()||'Unnamed booth',price:n,at:Date.now()}]});message='Price logged.';render()};
 
@@ -423,11 +423,10 @@ function renderCheck(){
 
   // Browsing comes first (log prices), the buying numbers come after
   const parts=has(c)?[head]:[boothBar(),head];
-  const buying=el('div','col');buying.append(el('h2',null,'When you go back to buy'),nums);
   if(has(c)){const own=el('div','box row');
     const undo=el('button','sm',"I don't have it");undo.onclick=()=>{save(c.id,{got:false,paid:0,from:''});message='';render()};
     own.append(el('b',null,store[c.id]?.paid?`✓ Bought for ${money(store[c.id].paid)}`:'✓ Already owned'),undo);parts.push(own)}
-  else{const own=el('button','sm','I already have this one');own.onclick=()=>{save(c.id,{got:true,paid:0});render()};parts.push(form,seen,buying,own)}
+  else{const own=el('button','sm','I already have this one');own.onclick=()=>{save(c.id,{got:true,paid:0});render()};parts.push(form,seen,own)}
   if(has(c)&&list.length)parts.push(seen);
   if(c.note){const n=el('div','box small',c.note);parts.push(n)}
   s.replaceChildren(...parts);
