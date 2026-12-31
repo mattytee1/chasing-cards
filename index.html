@@ -51,6 +51,10 @@ label{display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:700}
 nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--ink)}
 nav button{min-height:52px;border:0;border-radius:12px;background:transparent;color:#fff;font-weight:700}
 nav button[aria-current=page]{background:var(--gold);color:var(--ink)}
+#q{position:sticky;top:8px;z-index:3;border-width:4px;flex:none}
+.booth{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;background:var(--gold);padding:6px 8px 6px 12px}
+.booth b{font-size:13px}.booth input{height:44px}
+#offline.done{background:none;border:0;padding:0}#offline.done button{display:none}
 #notice{display:none}
 [hidden]{display:none!important}
 </style>
@@ -61,13 +65,14 @@ nav button[aria-current=page]{background:var(--gold);color:var(--ink)}
 
   <section id="home" class="col">
     <h1>Card Hunt</h1>
+    <input id="q" type="search" aria-label="Find a card" placeholder="Find a card by name or number">
+    <div id="homeBooth"></div>
     <div class="box col">
       <div class="row" style="align-items:flex-end"><div><div class="small">LEFT TO SPEND</div><div class="big" id="left"></div></div>
         <label style="width:120px">MY BUDGET<input id="budget" inputmode="decimal" placeholder="$"></label></div>
       <div class="row small"><span id="amp"></span><span id="kanto"></span></div>
     </div>
     <div class="box col" id="offline" hidden><button class="sm" id="offlineBtn">Save for offline</button><div class="small" id="offlineNote" aria-live="polite"></div></div>
-    <input id="q" type="search" aria-label="Find a card" placeholder="Find a card by name or number">
     <div class="tabs" id="homeTabs"></div>
     <div class="grid" id="grid"></div>
   </section>
@@ -76,6 +81,7 @@ nav button[aria-current=page]{background:var(--gold);color:var(--ink)}
 
   <section id="deals" class="col" hidden>
     <h1>Best Deals</h1>
+    <div class="box col" id="plan" style="position:sticky;top:8px;z-index:2" aria-live="polite"></div>
     <div class="tabs" id="dealTabs"></div>
     <div class="grid" id="dealGrid" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
     <div class="box col" id="run"></div>
@@ -286,6 +292,7 @@ function tile(c){
 }
 function renderHome(){
   renderStats();
+  if(!document.activeElement?.classList.contains('here'))$('homeBooth').replaceChildren(boothBar());
   chips($('homeTabs'),filter,f=>{filter=f;renderHome()});
   const q=$('q').value.trim().toLowerCase();
   const list=cards.filter(c=>inFilter(c,filter)&&(!q||(c.name+' '+c.set).toLowerCase().includes(q)))
@@ -293,6 +300,12 @@ function renderHome(){
   $('grid').replaceChildren(...list.map(tile));
 }
 
+const boothNow=()=>store.booth?.value||'';
+function boothBar(){
+  const bar=el('label','box booth'),i=el('input','here');i.value=boothNow();i.placeholder='Which booth?';i.setAttribute('list','booths');
+  i.oninput=()=>save('booth',{value:i.value});
+  bar.append(el('b',null,"YOU'RE AT"),i);return bar;
+}
 function field(text,input){const l=el('label',null,text);l.append(input);return l}
 function renderCheck(){
   const s=$('check'),c=byId.get(current);
@@ -304,21 +317,20 @@ function renderCheck(){
   const link=el('a','small','Check TCGplayer live');link.href='https://www.tcgplayer.com/search/pokemon/product?q='+encodeURIComponent(c.name+' '+c.no);link.target='_blank';link.rel='noopener';info.append(link);
   head.append(pic,info);
   const nums=el('div','nums');
-  [['OFFER (90%)',opening(c),'var(--gold)'],['HAPPY UP TO',happy(c),'var(--mint)']].forEach(([l,v,bg],i)=>{const d=el('div','box');d.style.background=bg;d.append(el('div','small',l),el('div','big',i===0&&v==null&&happy(c)!=null?'skip':money(v)));nums.append(d)});
+  [['OFFER (90%)',opening(c),'var(--gold)'],['HAPPY UP TO',c.base??happy(c),'var(--mint)']].forEach(([l,v,bg],i)=>{const d=el('div','box');d.style.background=bg;d.append(el('div','small',l),el('div','big',i===0&&v==null&&happy(c)!=null?'skip':money(v)));nums.append(d)});
 
   const form=el('form','box col');form.append(el('h2',null,'This vendor'));
   const price=el('input');price.id='vprice';price.inputMode='decimal';price.placeholder='$';
-  const booth=el('input');booth.id='vbooth';booth.placeholder='e.g. Booth 14';booth.setAttribute('list','booths');
-  const two=el('div');two.style.cssText='display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px';two.append(field('THEIR PRICE',price),field('BOOTH',booth));
+  const two=field('THEIR PRICE',price);
   const verdict=el('div','verdict',message||'Type their price to see how it compares.');verdict.setAttribute('aria-live','polite');
-  price.oninput=()=>{const n=parseFloat(price.value),base=happy(c);if(!(n>0)||base==null){verdict.textContent='Type their price to see how it compares.';verdict.style.background='';return}
+  price.oninput=()=>{const n=parseFloat(price.value),base=c.base,low=offers(c)[0],seenNote=low?` Cheapest so far: ${money(low.price)} at ${low.booth}.`:'';if(!(n>0)||base==null){verdict.textContent='Type their price to see how it compares.';verdict.style.background='';return}
     const over=Math.round((n/base-1)*100);
-    verdict.textContent=over<=0?'Good deal. At or under your lowest price.':over<=10?`Close: ${over}% over your lowest.`:`High: ${over}% over your lowest.`;
+    verdict.textContent=(over<=0?'Good deal. At or under market price.':over<=10?`Close: ${over}% over market.`:`High: ${over}% over market.`)+seenNote;
     verdict.style.background=over<=0?'var(--mint)':over<=10?'#ffe9a8':'#ffc9c2'};
   const log=el('button','go','LOG PRICE');
   form.append(two,verdict,log);
   form.onsubmit=e=>{e.preventDefault();const n=parseFloat(price.value);if(!(n>0)){price.focus();return}
-    save(c.id,{offers:[...(store[c.id]?.offers||[]),{booth:booth.value.trim()||'Unnamed booth',price:n}]});message='Price logged.';render()};
+    save(c.id,{offers:[...(store[c.id]?.offers||[]),{booth:boothNow().trim()||'Unnamed booth',price:n}]});message='Price logged.';render()};
 
   const seen=el('div','box');seen.append(el('h2',null,'Seen so far'));
   const list=offers(c);
@@ -330,7 +342,7 @@ function renderCheck(){
     r.append(el('span',null,(i?'':'★ ')+o.booth),el('span',null,money(o.price)));if(!has(c))r.append(buy);r.append(del);seen.append(r)});
 
   // Browsing comes first (log prices), the buying numbers come after
-  const parts=[head];
+  const parts=has(c)?[head]:[boothBar(),head];
   const buying=el('div','col');buying.append(el('h2',null,'When you go back to buy'),nums);
   if(has(c)){const own=el('div','box row');own.style.background='var(--mint)';
     const undo=el('button','sm',"I don't have it");undo.onclick=()=>{save(c.id,{got:false,paid:0,from:''});message='';render()};
@@ -341,24 +353,40 @@ function renderCheck(){
   s.replaceChildren(...parts);
 }
 
+const picked=c=>!has(c)&&!!store[c.id]?.pick&&offers(c).length>0;
+
+function renderPlan(){
+  const list=cards.filter(picked),total=list.reduce((t,c)=>t+offers(c)[0].price,0),box=$('plan'),left=budget()-spent()-total;
+  const big=el('div','big',!budget()?money(total):left<0?`Over by ${money(-left)}`:`${money(left)} left`);
+  if(budget()&&left<0)big.style.color='var(--red)';
+  box.replaceChildren(el('div','small',budget()?'AFTER YOUR BUY LIST':'BUY LIST TOTAL'),big,
+    el('div','small',`${list.length} card${list.length===1?'':'s'} picked · ${money(total)}`+(budget()?` of ${money(budget()-spent())}`:' · set a budget on Home')));
+
+  const run=new Map();
+  list.forEach(c=>{const o=offers(c)[0],k=o.booth.toLowerCase(),r=run.get(k)||{booth:o.booth,items:[],sum:0};r.items.push([c,o]);r.sum+=o.price;run.set(k,r)});
+  const route=$('run');route.replaceChildren(el('h2',null,'Buy run: one stop per booth'));
+  if(!list.length){route.append(el('div','small','Add cards to your buy list and your stops show up here.'));return}
+  [...run.values()].sort((a,b)=>b.items.length-a.items.length).forEach(r=>{
+    const head=el('div','row');head.style.fontWeight=900;head.append(el('span',null,r.booth),el('span',null,money(r.sum)));route.append(head);
+    r.items.forEach(([c,o])=>{const d=el('div','row line small');d.append(el('span',null,`${c.name}, ${c.set}`),el('span',null,money(o.price)));route.append(d)})});
+}
+function dealTile(c){
+  const o=offers(c)[0],on=!!store[c.id]?.pick,wrap=el('div','box card');wrap.style.contentVisibility='visible';
+  const open=el('button','open'),ok=c.base==null||o.price<=c.base,tag=el('span','small',ok?'✓ Good deal':`▲ ${money(o.price-c.base)} over`);
+  tag.style.cssText=`border-radius:6px;padding:2px 6px;align-self:center;background:${ok?'var(--mint)':'#ffd9a0'}`;
+  const offer=opening(c);
+  open.append(el('span','name',c.name),el('span','set',c.set),el('span','price',money(o.price)),el('span','set',o.booth+(offer==null?'':` · offer ${money(offer)}`)),tag);
+  open.onclick=()=>go('check',c.id);
+  const add=el('button','mark',on?'✓ On buy list':'Add to buy list');add.setAttribute('aria-pressed',on);
+  add.onclick=()=>{save(c.id,{pick:!on});const next=dealTile(c);wrap.replaceWith(next);renderPlan();next.querySelector('.mark').focus({preventScroll:true})};
+  wrap.append(open,add);return wrap;
+}
 function renderDeals(){
   chips($('dealTabs'),dealFilter,f=>{dealFilter=f;renderDeals()});
   const list=cards.filter(c=>!has(c)&&offers(c).length&&inFilter(c,dealFilter));
-  $('dealGrid').replaceChildren(...list.map(c=>{const o=offers(c)[0],t=el('button','box card');t.style.contentVisibility='visible';
-    const ok=c.base==null||o.price<=c.base,tag=el('span','small',ok?'✓ Good deal':`▲ ${money(o.price-c.base)} over`);
-    tag.style.cssText=`border-radius:6px;padding:2px 6px;background:${ok?'var(--mint)':'#ffd9a0'}`;
-    const p=el('span','small','best ');p.append(el('span','price',money(o.price)));
-    const open=opening(c);
-    t.append(el('b',null,c.name),el('span','small',c.set),el('span','small',o.booth),p,el('span','small',open==null?'':'offer '+money(open)),tag);
-    t.onclick=()=>go('check',c.id);return t}));
-  const run=new Map();let total=0;
-  list.forEach(c=>{const o=offers(c)[0],k=o.booth.toLowerCase(),r=run.get(k)||{booth:o.booth,n:0,sum:0};r.n++;r.sum+=o.price;total+=o.price;run.set(k,r)});
-  const box=$('run');box.replaceChildren(el('h2',null,'Buy run: one stop per booth'));
-  if(!list.length){box.append(el('div','small','Log vendor prices in Price check and your best ones collect here.'));return}
-  [...run.values()].sort((a,b)=>b.n-a.n).forEach(r=>{const d=el('div','row line');d.append(el('span',null,`${r.booth} · ${r.n} card${r.n>1?'s':''}`),el('b',null,money(r.sum)));box.append(d)});
-  const t=el('div','row');t.style.fontWeight=900;t.append(el('span',null,'Total'),el('span',null,money(total)));box.append(t);
-  const left=budget()-spent();
-  if(budget()&&total>left)box.append(el('div','small',`That's ${money(total-left)} more than you have left.`));
+  $('dealGrid').replaceChildren(...list.map(dealTile));
+  if(!list.length)$('dealGrid').replaceChildren(el('div','box small','Log vendor prices in Price check, then pick the ones to buy here.'));
+  renderPlan();
 }
 
 function render(){
@@ -379,6 +407,7 @@ const picUrl=c=>`https://assets.tcgdex.net/en/${c.p}/low.webp`,spareUrl=c=>SPARE
 async function savedCount(){const p=await caches.open('cardhunt-pics-v1');let n=0;for(const c of cards){if(await p.match(picUrl(c))||(spareUrl(c)&&await p.match(spareUrl(c))))n++}return n}
 async function showSaved(){const n=await savedCount(),done=n===cards.length;
   $('offlineNote').textContent=done?'✓ Ready for offline. All card pictures are saved.':n?`${n} of ${cards.length} pictures saved. Tap to get the rest.`:'Do this on Wi-Fi before the show.';
+  $('offline').classList.toggle('done',done);
   $('offlineBtn').textContent=done?'Check offline copy':'Save for offline'}
 // "opaque" is for the backup picture site: it lets the app keep a picture but not inspect it
 async function keepCopy(cache,url,opaque){if(await cache.match(url))return true;
