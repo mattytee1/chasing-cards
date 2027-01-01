@@ -172,6 +172,8 @@ main{padding-top:calc(env(safe-area-inset-top) + 14px)}
 .duo{display:flex;flex-direction:column;align-self:stretch!important;gap:2px;padding:4px 6px 0!important;font-size:15px}
 .duo span{display:flex;justify-content:space-between;align-items:baseline}.duo i{font-style:normal;font-size:12px;font-weight:700;opacity:.65}
 #flipcard{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ext{color:inherit;font-weight:400;text-underline-offset:3px;align-self:flex-start}
+.linkrow .ext{align-self:center}
 .linkrow{display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap}
 .tapfor{min-width:0;min-height:0;margin:0;padding:0;border:0;box-shadow:none;background:none;color:#22223b;font-family:inherit;font-size:12px;line-height:16px;font-weight:600;opacity:.7;cursor:pointer}
 #check .box.isjp{background:#e8f3ff}
@@ -746,12 +748,12 @@ function renderCheck(){
   const head=el('div','box row'),pic=art(c);pic.style.width='92px';pic.style.flex='none';
   const info=el('div','col');info.style.flex='1';info.style.gap='4px';
   const h=el('h1',null,c.name);h.style.fontSize='24px';info.append(h,el('div','small',c.set));
-  [['Collectr',c.m],['eBay sold',c.e]].forEach(([l,v])=>{const r=el('div','row');let name=el('span',null,l);if(l==='Collectr'){name=el('a',null,'Collectr ↗');name.href=collectrUrl(c);name.target='_blank';name.rel='noopener';name.style.color='inherit'}r.append(name,el('b',null,v==null?'not checked':money(v)));info.append(r)});
-  const link=el('a','small','Check TCGplayer live');link.href='https://www.tcgplayer.com/search/pokemon/product?q='+encodeURIComponent(c.name+' '+c.no);const pid=c.jp||TCGID[c.p];if(pid)link.href='https://www.tcgplayer.com/product/'+pid;link.target='_blank';link.rel='noopener';if(!CNPIC[c.p])info.append(link);
+  [['Collectr',c.m],['eBay sold',c.e]].forEach(([l,v])=>{const r=el('div','row');let name=el('span',null,l);if(l==='Collectr'){name=el('a','ext','Collectr ↗');name.href=collectrUrl(c);name.target='_blank';name.rel='noopener'}r.append(name,el('b',null,v==null?'not checked':money(v)));info.append(r)});
+  const link=el('a','ext','TCGplayer ↗');link.href='https://www.tcgplayer.com/search/pokemon/product?q='+encodeURIComponent(c.name+' '+c.no);const pid=c.jp||TCGID[c.p];if(pid)link.href='https://www.tcgplayer.com/product/'+pid;link.target='_blank';link.rel='noopener';if(!CNPIC[c.p])info.append(link);
   if(!has(c)){const b=el('button','sm mustbtn',must(c)?'♥ Must-have':'♡ Make must-have');b.setAttribute('aria-pressed',must(c));b.onclick=()=>{save(c.en||c.id,{must:!must(c)});render()};b.innerHTML=heartSvg(must(c));b.setAttribute('aria-label',must(c)?'Remove must-have':'Make must-have');head.append(b)}
   head.prepend(pic,info);
   if(c.twin){const jpSide=!!c.jp,t=byId.get(c.twin),row=el('div','linkrow'),hint=el('button','tapfor','⇄ Tap for '+(jpSide?'EN':'JP')+' '+money(t.m));
-    head.id='flipcard';head.classList.toggle('isjp',jpSide);if(!jpSide)info.children[1].textContent='EN · '+c.set;link.textContent='TCGplayer ↗';link.replaceWith(row);row.append(link,hint);
+    head.id='flipcard';head.classList.toggle('isjp',jpSide);if(!jpSide)info.children[1].textContent='EN · '+c.set;link.replaceWith(row);row.append(link,hint);
     hint.type='button';hint.setAttribute('aria-label','Flip to the '+(jpSide?'English':'Japanese')+' card');head.onclick=e=>{if(!e.target.closest('a,.mustbtn'))flip()};
     if(!hinted){hinted=true;setTimeout(()=>head.isConnected&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&head.animate([0,-9,4,-2,0].map(d=>({transform:`perspective(900px) rotateY(${d}deg)`})),{duration:800,easing:'ease-in-out'}),500)}}
   const form=el('form','box col');form.append(el('h2',null,c.twin?(c.jp?'This vendor · Japanese':'This vendor · English'):'This vendor'));
