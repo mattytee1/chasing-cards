@@ -498,6 +498,12 @@ const SPARE={'sv/sv10/074':632884,'me/mep/075':694681,'ecard/ecard2/H1':83537,'s
 twins.forEach(t=>SPARE[t.p]=t.jp);
 // Chinese cards are not in the English picture sources
 const CNPIC={'cn/cbb3c04/07':'https://archives.bulbagarden.net/media/upload/thumb/4/47/Cubone7GemPackVol3.jpg/200px-Cubone7GemPackVol3.jpg'};
+// Collectr has no stable link per card, so open its search with words that find it
+function collectrUrl(c){
+  let q=c.p==='bw/bw6/40-cosmos'?'Ampharos 40/124':CNPIC[c.p]?'Cubone Gem Pack'
+    :c.name+' '+c.set.replace(/^JP · /,'').replace(/ #\w+.*$/,'').replace(/^SV promo$/,'Scarlet Violet Promo').replace(/^(ME|Mega Evolution) promo$/,'Mega Evolution Promo').replace(/^BW promo.*$/,'Black and White Promo');
+  return 'https://app.getcollectr.com/?query='+encodeURIComponent(q.replace(/’/g,"'").replace(/ δ/,''));
+}
 function art(c){
   const a=el('div','art'+(c.g==='A'?'':' k'),c.g==='A'?'#'+c.no:'No. '+String(c.d).padStart(3,'0'));
   if(!blocked){const i=new Image();i.loading='lazy';i.alt='';const spare=SPARE[c.p];let tried=false;i.onerror=()=>{if(spare&&!tried){tried=true;i.src=`https://tcgplayer-cdn.tcgplayer.com/product/${spare}_in_1000x1000.jpg`}else i.remove()};if(CNPIC[c.p]){tried=true;i.src=CNPIC[c.p]}else if(c.jp){tried=true;i.src=`https://tcgplayer-cdn.tcgplayer.com/product/${c.jp}_in_1000x1000.jpg`}else i.src=`https://assets.tcgdex.net/en/${c.p.replace('-cosmos','')}/low.webp`;a.append(i)}
@@ -740,8 +746,8 @@ function renderCheck(){
   const head=el('div','box row'),pic=art(c);pic.style.width='92px';pic.style.flex='none';
   const info=el('div','col');info.style.flex='1';info.style.gap='4px';
   const h=el('h1',null,c.name);h.style.fontSize='24px';info.append(h,el('div','small',c.set));
-  [['Collectr',c.m],['eBay sold',c.e]].forEach(([l,v])=>{const r=el('div','row');r.append(el('span',null,l),el('b',null,v==null?'not checked':money(v)));info.append(r)});
-  const link=el('a','small','Check TCGplayer live');link.href='https://www.tcgplayer.com/search/pokemon/product?q='+encodeURIComponent(c.name+' '+c.no);const pid=c.jp||TCGID[c.p];if(pid)link.href='https://www.tcgplayer.com/product/'+pid;link.target='_blank';link.rel='noopener';if(CNPIC[c.p]){link.textContent='Check Collectr live';link.href='https://app.getcollectr.com/?query=Cubone%20Gem%20Pack'}info.append(link);
+  [['Collectr',c.m],['eBay sold',c.e]].forEach(([l,v])=>{const r=el('div','row');let name=el('span',null,l);if(l==='Collectr'){name=el('a',null,'Collectr ↗');name.href=collectrUrl(c);name.target='_blank';name.rel='noopener';name.style.color='inherit'}r.append(name,el('b',null,v==null?'not checked':money(v)));info.append(r)});
+  const link=el('a','small','Check TCGplayer live');link.href='https://www.tcgplayer.com/search/pokemon/product?q='+encodeURIComponent(c.name+' '+c.no);const pid=c.jp||TCGID[c.p];if(pid)link.href='https://www.tcgplayer.com/product/'+pid;link.target='_blank';link.rel='noopener';if(!CNPIC[c.p])info.append(link);
   if(!has(c)){const b=el('button','sm mustbtn',must(c)?'♥ Must-have':'♡ Make must-have');b.setAttribute('aria-pressed',must(c));b.onclick=()=>{save(c.en||c.id,{must:!must(c)});render()};b.innerHTML=heartSvg(must(c));b.setAttribute('aria-label',must(c)?'Remove must-have':'Make must-have');head.append(b)}
   head.prepend(pic,info);
   if(c.twin){const jpSide=!!c.jp,t=byId.get(c.twin),row=el('div','linkrow'),hint=el('button','tapfor','⇄ Tap for '+(jpSide?'EN':'JP')+' '+money(t.m));
