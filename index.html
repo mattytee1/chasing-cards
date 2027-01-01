@@ -229,6 +229,7 @@ A|181|Ampharos|Lost Thunder #78|sm/sm8/78|3|7.32
 A|181|Ampharos|Call of Legends #23|col/col1/23|4|3.59
 A|181|Ampharos ex|SV promo #16|sv/svp/016|5|3.67|eBay sales are few or vary a lot, so the offer uses Collectr: check condition before offering
 A|181|Ampharos|Dragons Exalted #40|bw/bw6/40|11|14.42|eBay sales are few or vary a lot, so the offer uses Collectr: check condition before offering
+A|181|Ampharos|Dragons Exalted #40 Cosmos|bw/bw6/40-cosmos|39.64|18.78|Cosmos foil, blister exclusive. Only 4 eBay sales: check condition
 A|181|Ampharos V|Vivid Voltage #171|swsh/swsh4/171|11|11
 A|181|Ampharos EX|Ancient Origins #27|xy/xy7/27|13|11.51
 A|181|Ampharos GX|Team Up #43|sm/sm9/43|13|13.36
@@ -370,7 +371,7 @@ X|54|Psyduck|Ascended Heroes|me/me02.5/226|58|64.49
 X|54|Misty’s Psyduck|Destined Rivals|sv/sv10/193|60|65.78
 X|114|Erika’s Tangela|Ascended Heroes|me/me02.5/218|14|18.67
 X|145|Zapdos|30th Celebration|me/30th/133|3|3.24||1`;
-const cards=DATA.trim().split('\n').map(l=>{const [g,d,name,set,p,m,e,note,got]=l.split('|');const c={g,d:+d,name,set,p,m:m?+m:null,e:e?+e:null,note:note||'',owned:!!got,no:p.split('/').pop()};c.id=p.replace(/[^a-z0-9]/gi,'-');if(!/#/.test(set)&&!set.endsWith(c.no))c.set+=' #'+c.no;return c});
+const cards=DATA.trim().split('\n').map(l=>{const [g,d,name,set,p,m,e,note,got]=l.split('|');const c={g,d:+d,name,set,p,m:m?+m:null,e:e?+e:null,note:note||'',owned:!!got,no:p.split('/').pop().replace('-cosmos','')};c.id=p.replace(/[^a-z0-9]/gi,'-');if(!/#/.test(set)&&!set.endsWith(c.no))c.set+=' #'+c.no;return c});
 // Lower of the two prices. Exceptions: cards with shaky eBay sales use Collectr; Chansey has a manual price
 cards.forEach(c=>c.base=c.d===113&&c.g==='M'?65:/check condition before offering/.test(c.note||'')&&c.m!=null?c.m:(c.m!=null&&c.e!=null?Math.min(c.m,c.e):c.m??c.e));
 // Japanese printings with the same art: English picture path|TCGplayer id|Collectr US$|set|eBay sold (CAD)
@@ -496,7 +497,7 @@ const SPARE={'sv/sv10/074':632884,'me/mep/075':694681,'ecard/ecard2/H1':83537,'s
 twins.forEach(t=>SPARE[t.p]=t.jp);
 function art(c){
   const a=el('div','art'+(c.g==='A'?'':' k'),c.g==='A'?'#'+c.no:'No. '+String(c.d).padStart(3,'0'));
-  if(!blocked){const i=new Image();i.loading='lazy';i.alt='';const spare=SPARE[c.p];let tried=false;i.onerror=()=>{if(spare&&!tried){tried=true;i.src=`https://tcgplayer-cdn.tcgplayer.com/product/${spare}_in_1000x1000.jpg`}else i.remove()};if(c.jp){tried=true;i.src=`https://tcgplayer-cdn.tcgplayer.com/product/${c.jp}_in_1000x1000.jpg`}else i.src=`https://assets.tcgdex.net/en/${c.p}/low.webp`;a.append(i)}
+  if(!blocked){const i=new Image();i.loading='lazy';i.alt='';const spare=SPARE[c.p];let tried=false;i.onerror=()=>{if(spare&&!tried){tried=true;i.src=`https://tcgplayer-cdn.tcgplayer.com/product/${spare}_in_1000x1000.jpg`}else i.remove()};if(c.jp){tried=true;i.src=`https://tcgplayer-cdn.tcgplayer.com/product/${c.jp}_in_1000x1000.jpg`}else i.src=`https://assets.tcgdex.net/en/${c.p.replace('-cosmos','')}/low.webp`;a.append(i)}
   return a;
 }
 document.addEventListener('securitypolicyviolation',e=>{if(e.blockedURI.includes('tcgdex')){blocked=true;$('notice').style.display='block';document.querySelectorAll('.art img').forEach(i=>i.remove())}});
@@ -547,12 +548,18 @@ function mineBar(k,m){
   b.setAttribute('aria-label',(k==='A'?'Ampharos':'Kanto 151')+' cards you own, '+m.querySelector('b').textContent);m.querySelector('b').append(' ›');b.append(m);
   b.onclick=()=>{mine=mine===k?null:k;$('q').value='';$('qclear').hidden=true;renderHome();if(mine)$('mine').scrollIntoView({block:'start'})};return b;
 }
+function matches(c,q){
+  const n=q.match(/^#?0*(\d+)(\s*\/\s*\d+)?$/);
+  if(!n)return (c.name+' '+c.set).toLowerCase().includes(q);
+  // a bare number can also be a set name, such as 151
+  return c.no.replace(/^0+/,'')===n[1]||(/^\d+$/.test(q)&&c.set.split(' #')[0].toLowerCase().includes(q));
+}
 function renderHome(){
   renderStats();
   if(!document.activeElement?.classList.contains('here'))$('homeBooth').replaceChildren(boothBar());
   chips($('homeTabs'),filter,f=>{filter=f;mine=null;renderHome()});
   const q=$('q').value.trim().toLowerCase();
-  const list=cards.filter(c=>inFilter(c,filter)&&(!q||(c.name+' '+c.set).toLowerCase().includes(q)))
+  const list=cards.filter(c=>inFilter(c,filter)&&(!q||matches(c,q)))
     .sort((a,b)=>has(a)-has(b)||(b.g==='A')-(a.g==='A')||a.d-b.d);
   const tucked=q?0:list.filter(has).length;
   $('grid').replaceChildren(...list.filter(c=>q||showOwned||!has(c)).map(tile));
@@ -887,7 +894,7 @@ $('budget').oninput=e=>{save('budget',{value:parseFloat(e.target.value)||0});ren
 render();
 
 /* Offline copy. Only the web version can do this, not the one inside Claude. */
-const picUrl=c=>c.jp?spareUrl(c):`https://assets.tcgdex.net/en/${c.p}/low.webp`,spareUrl=c=>SPARE[c.p]&&`https://tcgplayer-cdn.tcgplayer.com/product/${SPARE[c.p]}_in_1000x1000.jpg`;
+const picUrl=c=>c.jp?spareUrl(c):`https://assets.tcgdex.net/en/${c.p.replace('-cosmos','')}/low.webp`,spareUrl=c=>SPARE[c.p]&&`https://tcgplayer-cdn.tcgplayer.com/product/${SPARE[c.p]}_in_1000x1000.jpg`;
 async function savedCount(){const p=await caches.open('cardhunt-pics-v1');let n=0;for(const c of all){if(await p.match(picUrl(c))||(spareUrl(c)&&await p.match(spareUrl(c))))n++}return n}
 async function showSaved(){const n=await savedCount(),done=n===all.length;
   $('offlineNote').textContent=done?'✓ Ready for offline. All card pictures are saved.':n?`${n} of ${all.length} pictures saved. Tap to get the rest.`:'Do this on Wi-Fi before the show.';
