@@ -374,7 +374,10 @@ const cards=DATA.trim().split('\n').map(l=>{const [g,d,name,set,p,m,e,note,got]=
 // Lower of the two prices. Exceptions: cards with shaky eBay sales use Collectr; Chansey has a manual price
 cards.forEach(c=>c.base=c.d===113&&c.g==='M'?65:/check condition before offering/.test(c.note||'')&&c.m!=null?c.m:(c.m!=null&&c.e!=null?Math.min(c.m,c.e):c.m??c.e));
 // Japanese printings with the same art: English picture path|TCGplayer id|Collectr US$|set|eBay sold (CAD)
-const JPDATA=`sv/sv03/225|567090|33.13|Ruler of the Black Flame #136|43.5
+const JPDATA=`sv/sv07/143|589024|65.19|Special Deck Set #50|93.77
+sv/svp/044|589028|68.77|Special Deck Set #51|93.58
+sv/sv07/148|589059|67.46|Special Deck Set #52|95.63
+sv/sv03/225|567090|33.13|Ruler of the Black Flame #136|43.5
 sv/sv08/242|579471|14.92|Paradise Dragona #89|30.5
 sv/sv08.5/167|602687|36.41|Terastal Festival ex #223|27.47
 sv/sv08.5/149|602669|40.77|Terastal Festival ex #205|61.39
